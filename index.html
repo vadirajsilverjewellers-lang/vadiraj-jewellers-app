@@ -1,0 +1,3658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Vamshi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF7F1;
+    --paper-raised:#FFFFFF;
+    --ink:#231A33;
+    --ink-soft:#6E6579;
+    --line:#E6E0D2;
+    --gold:#AD8422;
+    --gold-soft:#F1E6C8;
+    --berry:#A23F55;
+    --berry-soft:#F3DEE2;
+    --sidebar-w:240px;
+    --panel-w:320px;
+    --radius:3px;
+  }
+  html.dark{
+    --paper:#1C1626;
+    --paper-raised:#241D31;
+    --ink:#F3EEE3;
+    --ink-soft:#B1A7BE;
+    --line:#3A314B;
+    --gold:#D9B04C;
+    --gold-soft:#3A3122;
+    --berry:#D97C90;
+    --berry-soft:#3A222A;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;}
+  body,input,textarea,button{
+    font-family:'IBM Plex Sans', sans-serif;
+    color:var(--ink);
+  }
+  body{
+    background:var(--paper);
+    transition:background .25s ease, color .25s ease;
+  }
+  .brand{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+  }
+  a{color:inherit;text-decoration:none;}
+  button{cursor:pointer;font:inherit;}
+  ::selection{background:var(--gold-soft);}
+  svg{width:20px;height:20px;flex:none;}
+
+  /* ---------- APP SHELL ---------- */
+  .app{
+    max-width:1180px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:var(--sidebar-w) minmax(0,1fr) var(--panel-w);
+    min-height:100vh;
+  }
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{
+    border-right:1px solid var(--line);
+    padding:28px 18px;
+    position:sticky; top:0; height:100vh;
+    display:flex; flex-direction:column;
+  }
+  .logo{
+    font-size:26px;
+    letter-spacing:.2px;
+    margin:0 8px 34px;
+  }
+  .logo em{font-style:italic; color:var(--gold);}
+  .navlist{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:2px;}
+  .navlist button{
+    width:100%;
+    display:flex; align-items:center; gap:14px;
+    background:none; border:none;
+    padding:11px 10px;
+    border-radius:var(--radius);
+    font-size:15.5px;
+    text-align:left;
+    color:var(--ink-soft);
+  }
+  .navlist button svg{width:21px;height:21px;flex:none;}
+  .navlist button .lbl{display:inline;}
+  .navlist button.active{ color:var(--ink); font-weight:600; }
+  .navlist button.active svg{ stroke:var(--berry); }
+  .navlist button:hover{background:var(--paper-raised);}
+  .compose-btn{
+    margin-top:22px;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    border-radius:999px;
+    padding:13px 0;
+    font-weight:600;
+    font-size:15px;
+  }
+  html.dark .compose-btn{background:var(--gold); color:#1C1626;}
+  .compose-btn:hover{opacity:.88;}
+  .sidebar-foot{margin-top:auto; padding-top:18px;}
+  .theme-toggle{
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    border:1px solid var(--line); border-radius:999px;
+    padding:8px 12px; background:var(--paper-raised);
+    font-size:13.5px; color:var(--ink-soft); width:100%;
+    white-space:nowrap; overflow:hidden;
+  }
+
+  /* ---------- MAIN COLUMN ---------- */
+  .main{border-right:1px solid var(--line); min-height:100vh; position:relative;}
+  .topbar{
+    position:sticky; top:0; z-index:5;
+    background:color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    padding:16px 22px;
+  }
+  .topbar h1{
+    font-family:'Fraunces', serif;
+    font-size:20px; margin:0; font-weight:600;
+  }
+  .topbar p{margin:2px 0 0; font-size:13px; color:var(--ink-soft);}
+
+  .composer{
+    padding:18px 22px; border-bottom:1px solid var(--line);
+    display:flex; gap:12px;
+  }
+  .avatar{
+    width:42px;height:42px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:600; font-size:14px; flex:none; color:#fff;
+    overflow:hidden; position:relative;
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;}
+  .composer-body{flex:1;}
+  .composer textarea{
+    width:100%; border:none; resize:none; background:none;
+    font-size:16.5px; line-height:1.45; outline:none; min-height:52px;
+    font-family:'IBM Plex Sans', sans-serif;
+  }
+  .composer textarea::placeholder{color:var(--ink-soft);}
+  .composer-row{display:flex; align-items:center; justify-content:space-between; margin-top:10px;}
+  .composer-count{font-size:12.5px; color:var(--ink-soft);}
+  .composer-tools{display:flex; align-items:center; gap:10px;}
+  .media-btn{
+    background:none; border:1px solid var(--line); border-radius:999px;
+    padding:7px 9px; color:var(--ink-soft); display:flex; align-items:center;
+  }
+  .media-btn:hover{color:var(--berry); border-color:var(--berry);}
+  .media-preview{position:relative; margin-top:10px; max-width:320px;}
+  .media-preview img, .media-preview video{width:100%; border-radius:var(--radius); border:1px solid var(--line); display:block; max-height:280px; background:#000;}
+  .media-remove{
+    position:absolute; top:6px; right:6px; width:24px; height:24px; border-radius:50%;
+    background:rgba(0,0,0,.6); color:#fff; border:none; display:flex; align-items:center; justify-content:center; font-size:14px;
+  }
+  .upload-progress{margin-top:8px; height:4px; background:var(--line); border-radius:2px; overflow:hidden;}
+  .upload-progress-bar{height:100%; background:var(--berry); transition:width .15s ease;}
+  .upload-label{font-size:12px; color:var(--ink-soft); margin-top:5px;}
+  .post-submit{
+    background:var(--berry); color:#fff; border:none;
+    border-radius:999px; padding:9px 20px; font-weight:600; font-size:14px;
+  }
+  .post-submit:disabled{opacity:.4; cursor:default;}
+
+  /* ---------- FEED / POSTS ---------- */
+  .feed{}
+  .post{
+    padding:18px 22px; border-bottom:1px solid var(--line);
+    display:flex; gap:12px; animation:fade .35s ease;
+  }
+  @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;}}
+  .post-main{flex:1; min-width:0;}
+  .post-head{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap;}
+  .post-head .name{font-weight:600; font-size:15px;}
+  .post-head .handle, .post-head .dot, .post-head .time{color:var(--ink-soft); font-size:13.5px;}
+  .post-text{margin:5px 0 10px; font-size:15.5px; line-height:1.5; white-space:pre-wrap; word-wrap:break-word;}
+  .post-media{border-radius:var(--radius); margin-bottom:10px; overflow:hidden; border:1px solid var(--line); background:#000;}
+  .post-media img, .post-media video{width:100%; max-height:520px; display:block; object-fit:contain; background:#000;}
+  .post-actions{display:flex; gap:26px;}
+  .act{
+    display:flex; align-items:center; gap:7px;
+    background:none; border:none; color:var(--ink-soft); font-size:13.5px;
+  }
+  .act svg{width:18px;height:18px;}
+  .act:hover{color:var(--ink);}
+  .act.liked{color:var(--berry);}
+  .act.liked svg{fill:var(--berry); stroke:var(--berry);}
+
+  .comments{margin-top:12px; border-top:1px dashed var(--line); padding-top:12px; display:flex; flex-direction:column; gap:10px;}
+  .comment{display:flex; gap:9px; font-size:14px;}
+  .comment .name{font-weight:600; margin-right:6px;}
+  .comment-form{display:flex; gap:9px; align-items:center; margin-top:2px;}
+  .comment-form input{
+    flex:1; border:1px solid var(--line); border-radius:999px;
+    padding:8px 14px; font-size:13.5px; background:var(--paper-raised); outline:none;
+  }
+  .comment-form button{background:none; border:none; color:var(--berry); font-weight:600; font-size:13.5px;}
+
+  /* ---------- SHORTS COMMENTS SHEET ---------- */
+  .short-comments-sheet{
+    background:var(--paper-raised); width:100%; max-width:460px; margin:0 auto;
+    border-radius:16px 16px 0 0; max-height:72vh; display:flex; flex-direction:column;
+    border:1px solid var(--line); border-bottom:none; animation:sheetUp .2s ease;
+  }
+  @keyframes sheetUp{from{transform:translateY(16px); opacity:.4;} to{transform:none; opacity:1;}}
+  .short-comments-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 16px; border-bottom:1px solid var(--line); flex:none;
+  }
+  .short-comments-head h3{margin:0; font-family:'Fraunces', serif; font-size:17px;}
+  .short-comments-list{overflow-y:auto; padding:14px 16px; display:flex; flex-direction:column; gap:12px; flex:1;}
+  .short-comments-sheet .comment-form{border-top:1px solid var(--line); padding:12px 16px; margin:0; flex:none;}
+
+  /* ---------- RIGHT PANEL ---------- */
+  .panel{padding:26px 20px; display:flex; flex-direction:column; gap:26px;}
+  .card{border:1px solid var(--line); border-radius:var(--radius); padding:18px; background:var(--paper-raised);}
+  .profile-card .avatar{width:52px;height:52px;font-size:17px;margin-bottom:10px;}
+  .profile-card h3{margin:0 0 2px; font-family:'Fraunces', serif; font-size:18px;}
+  .profile-card p{margin:0 0 12px; font-size:13.5px; color:var(--ink-soft);}
+  .stat-row{display:flex; gap:18px; font-size:13px;}
+  .stat-row b{display:block; font-size:15px;}
+  .card h4{margin:0 0 12px; font-size:13.5px; text-transform:none; letter-spacing:.2px; color:var(--ink-soft); font-weight:600;}
+  .suggest-row{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+  .suggest-row .avatar{width:34px;height:34px;font-size:12px;}
+  .suggest-row .who{flex:1; min-width:0;}
+  .suggest-row .who .n{font-size:13.5px; font-weight:600;}
+  .suggest-row .who .h{font-size:12px; color:var(--ink-soft);}
+  .follow-btn{border:1px solid var(--ink); background:none; border-radius:999px; padding:5px 12px; font-size:12px; font-weight:600;}
+  .follow-btn.following{background:var(--ink); color:var(--paper);}
+  .trend{padding:9px 0; border-bottom:1px solid var(--line); font-size:13.5px;}
+  .trend:last-child{border:none;}
+  .trend .tag{font-weight:600; display:block;}
+  .trend .n{color:var(--ink-soft); font-size:12px;}
+
+  /* ---------- VIEWS: PROFILE / EXPLORE / NOTIFS / MESSAGES ---------- */
+  .profile-banner{height:120px; background:linear-gradient(120deg, var(--gold-soft), var(--berry-soft));}
+  .profile-head{padding:0 22px 18px; margin-top:-34px;}
+  .profile-head .avatar{width:84px;height:84px; font-size:26px; border:4px solid var(--paper); margin-bottom:10px;}
+  .profile-head h2{font-family:'Fraunces', serif; margin:0 0 2px; font-size:23px;}
+  .profile-head .handle{color:var(--ink-soft); font-size:14px;}
+  .profile-head .bio{margin:12px 0; font-size:14.5px; line-height:1.5; max-width:480px;}
+  .profile-stats{display:flex; gap:20px; font-size:13.5px; margin-bottom:14px;}
+  .profile-stats b{color:var(--ink);}
+  .edit-btn{border:1px solid var(--line); background:var(--paper-raised); border-radius:999px; padding:8px 16px; font-size:13.5px; font-weight:600;}
+  .sign-out-btn{
+    position:absolute; top:12px; right:14px;
+    display:flex; align-items:center; gap:6px;
+    background:rgba(0,0,0,.35); color:#fff; border:1px solid rgba(255,255,255,.6);
+    border-radius:999px; padding:7px 13px; font-size:12.5px; font-weight:600;
+    backdrop-filter:blur(4px);
+  }
+  .sign-out-btn svg{width:14px;height:14px;stroke:#fff;}
+  .sign-out-btn:hover{background:rgba(0,0,0,.55);}
+
+  .grid-simple{padding:20px 22px; display:grid; gap:14px;}
+  .explore-card{border:1px solid var(--line); border-radius:var(--radius); padding:16px;}
+  .explore-card .tag{font-family:'Fraunces', serif; font-size:17px; margin:0 0 4px;}
+  .explore-card p{margin:0; font-size:13px; color:var(--ink-soft);}
+
+  .notif{display:flex; gap:12px; padding:15px 22px; border-bottom:1px solid var(--line); align-items:flex-start;}
+  .notif svg{width:20px;height:20px; flex:none; margin-top:2px; stroke:var(--berry);}
+  .notif .t{font-size:14.5px;}
+  .notif .time{font-size:12px; color:var(--ink-soft); margin-top:2px;}
+  .notif.unread{background:var(--line);}
+  .notif .n-avatar{position:relative; flex:none;}
+  .notif .n-badge{position:absolute; right:-3px; bottom:-3px; width:18px;height:18px; border-radius:50%; background:var(--paper); display:flex; align-items:center; justify-content:center;}
+  .notif .n-badge svg{width:11px;height:11px; margin:0; stroke:var(--gold);}
+
+  .msg-thread{display:flex; align-items:center; gap:12px; padding:14px 22px; border-bottom:1px solid var(--line); cursor:pointer;}
+  .msg-thread:hover{background:var(--line);}
+  .msg-thread .who{flex:1; min-width:0;}
+  .msg-thread .n{font-weight:600; font-size:14.5px;}
+  .msg-thread .preview{font-size:13px; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .msg-thread .time{font-size:11.5px; color:var(--ink-soft); flex:none;}
+
+  .navlist button{position:relative;}
+  .nav-badge{position:absolute; top:2px; left:18px; width:8px;height:8px; border-radius:50%; background:var(--berry);}
+  .mobile-nav button{position:relative;}
+  .mobile-nav .nav-badge{top:2px; right:8px; left:auto;}
+
+  .convo-wrap{display:flex; flex-direction:column; min-height:70vh;}
+  .convo-head{display:flex; align-items:center; gap:10px; padding:14px 18px; border-bottom:1px solid var(--line);}
+  .convo-head button{background:none;border:none;cursor:pointer;color:var(--ink);padding:4px;display:flex;}
+  .convo-head svg{width:22px;height:22px;}
+  .convo-head .n{font-weight:600; font-size:15px;}
+  .convo-head .h{font-size:12.5px; color:var(--ink-soft);}
+  .convo-msgs{flex:1; max-height:55vh; overflow-y:auto; padding:16px 18px; display:flex; flex-direction:column; gap:8px;}
+  .convo-bubble{max-width:72%; padding:9px 13px; border-radius:16px; font-size:14px; line-height:1.4; word-wrap:break-word;}
+  .convo-bubble.mine{align-self:flex-end; background:var(--ink); color:var(--paper); border-bottom-right-radius:4px;}
+  .convo-bubble.theirs{align-self:flex-start; background:var(--line); color:var(--ink); border-bottom-left-radius:4px;}
+  .convo-bubble{cursor:pointer; -webkit-tap-highlight-color:transparent; user-select:none;}
+  .convo-bubble.deleted{font-style:italic; opacity:.6; cursor:default;}
+  .convo-bubble.mine.deleted{background:var(--line); color:var(--ink-soft);}
+  .msg-action-sheet{
+    background:var(--paper-raised); width:100%; max-width:460px; margin:0 auto;
+    border-radius:16px 16px 0 0; display:flex; flex-direction:column;
+    border:1px solid var(--line); border-bottom:none; animation:sheetUp .2s ease;
+    padding:8px 0 4px;
+  }
+  .msg-action-sheet button{
+    background:none; border:none; text-align:left; padding:14px 20px; font-size:15px;
+    color:var(--ink); cursor:pointer; border-bottom:1px solid var(--line);
+  }
+  .msg-action-sheet button:last-child{border-bottom:none;}
+  .msg-action-sheet button.danger{color:var(--berry);}
+  .msg-action-sheet button:hover{background:var(--line);}
+  .convo-empty{margin:auto; text-align:center; color:var(--ink-soft); font-size:13.5px;}
+  .convo-input{display:flex; align-items:center; gap:10px; padding:12px 16px; border-top:1px solid var(--line);}
+  .convo-input input{flex:1; border:1px solid var(--line); border-radius:20px; padding:10px 16px; font-size:14px; background:var(--paper); color:var(--ink);}
+  .convo-input button{flex:none; width:38px;height:38px; border-radius:50%; border:none; background:var(--ink); color:var(--paper); display:flex; align-items:center; justify-content:center; cursor:pointer;}
+  .convo-input button svg{width:17px;height:17px;}
+  .convo-input button:disabled{opacity:0.4; cursor:default;}
+  .message-btn{margin-top:2px; margin-left:8px; padding:9px 18px; border-radius:20px; border:1px solid var(--line); background:none; color:var(--ink); font-size:13.5px; cursor:pointer;}
+  .call-btn{margin-top:2px; margin-left:8px; padding:9px; width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:none; color:var(--ink); display:inline-flex; align-items:center; justify-content:center; cursor:pointer;}
+  .call-btn svg{width:17px;height:17px;}
+  .convo-head .call-btn{margin-left:auto; margin-top:0;}
+  .convo-head .call-btn + .call-btn{margin-left:8px;}
+  .msg-topbar{display:flex; align-items:center; justify-content:space-between; padding:14px 22px 0;}
+  .msg-topbar button{background:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--ink);display:flex;align-items:center;gap:6px;cursor:pointer;}
+  .msg-topbar button svg{width:15px;height:15px;}
+
+  /* ---------- DOWNLOAD BUTTONS ---------- */
+  .short-rail a[data-download], .short-rail button[data-download]{color:#fff; text-decoration:none;}
+  .post-actions a[data-download]{color:var(--ink-soft); text-decoration:none; display:inline-flex; align-items:center; gap:6px; background:none; border:none; font-size:13.5px; cursor:pointer;}
+  .dl-toggle-row{display:flex; align-items:center; justify-content:space-between; margin-top:14px; padding:10px 12px; border:1px solid var(--line); border-radius:var(--radius);}
+  .dl-toggle-row .lbl{font-size:13.5px;}
+  .dl-toggle-row .sub{font-size:11.5px; color:var(--ink-soft); margin-top:2px;}
+  .switch{position:relative; display:inline-block; width:42px; height:24px; flex:none;}
+  .switch input{opacity:0; width:0; height:0;}
+  .switch .slider{position:absolute; cursor:pointer; inset:0; background:var(--line); border-radius:999px; transition:.15s;}
+  .switch .slider::before{content:""; position:absolute; height:18px; width:18px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:.15s;}
+  .switch input:checked + .slider{background:var(--berry);}
+  .switch input:checked + .slider::before{transform:translateX(18px);}
+
+  /* ---------- VOICE / VIDEO CALLS ---------- */
+  .incoming-call-banner{position:fixed; inset:0; z-index:1000; background:rgba(15,11,20,.92); display:flex; align-items:center; justify-content:center; padding:20px;}
+  .incoming-call-card{background:var(--paper-raised); border:1px solid var(--line); border-radius:20px; padding:32px 26px; text-align:center; width:100%; max-width:340px;}
+  .incoming-call-card .avatar{margin:0 auto 14px; width:84px; height:84px; font-size:28px;}
+  .incoming-call-card h3{margin:0 0 4px; font-family:'Fraunces', serif;}
+  .incoming-call-card p{margin:0 0 24px; color:var(--ink-soft); font-size:13.5px;}
+  .incoming-call-actions{display:flex; gap:16px; justify-content:center;}
+  .incoming-call-actions button{width:58px; height:58px; border-radius:50%; border:none; display:flex; align-items:center; justify-content:center; cursor:pointer;}
+  .incoming-call-actions button svg{width:22px;height:22px;}
+  .call-accept{background:#3FA65C; color:#fff;}
+  .call-decline{background:var(--berry); color:#fff;}
+  .call-overlay{position:fixed; inset:0; z-index:1000; background:#0F0B14; display:flex; flex-direction:column;}
+  .call-overlay-head{padding:16px 20px; color:#fff; text-align:center; flex:none;}
+  .call-overlay-head .status{font-size:12.5px; color:#B1A7BE;}
+  .call-overlay-head .title{font-family:'Fraunces', serif; font-size:18px;}
+  .call-grid{flex:1; display:grid; gap:6px; padding:6px; overflow:auto; align-content:center; grid-template-columns:repeat(auto-fit,minmax(140px,1fr));}
+  .call-tile{position:relative; background:#1C1626; border-radius:12px; overflow:hidden; aspect-ratio:3/4; display:flex; align-items:center; justify-content:center;}
+  .call-tile video{width:100%; height:100%; object-fit:cover; display:block;}
+  .call-tile video.voice-hidden{display:none;}
+  .call-tile .tile-name{position:absolute; left:8px; bottom:8px; color:#fff; font-size:12px; background:rgba(0,0,0,.45); padding:3px 9px; border-radius:999px;}
+  .call-tile.local video{transform:scaleX(-1);}
+  .call-controls{flex:none; display:flex; justify-content:center; gap:16px; padding:20px 20px 30px;}
+  .call-controls button{width:54px; height:54px; border-radius:50%; border:none; background:#2A2237; color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer;}
+  .call-controls button svg{width:20px;height:20px;}
+  .call-controls button.active-off{background:#fff; color:#0F0B14;}
+  .call-controls button.end-call{background:var(--berry);}
+  @media (max-width:640px){ .call-grid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));} }
+
+  .empty{padding:60px 22px; text-align:center; color:var(--ink-soft);}
+  .empty .brand{display:block; font-size:20px; color:var(--ink); margin-bottom:6px;}
+
+  /* ---------- STORIES BAR (Instagram-style) ---------- */
+  .stories{display:flex; gap:16px; padding:16px 22px; border-bottom:1px solid var(--line); overflow-x:auto;}
+  .story{display:flex; flex-direction:column; align-items:center; gap:6px; flex:none; width:64px;}
+  .story-ring{width:60px;height:60px;border-radius:50%; padding:2.5px; background:linear-gradient(135deg,var(--gold),var(--berry));}
+  .story-ring.seen{background:var(--line);}
+  .story-ring .avatar{width:100%;height:100%; border:2.5px solid var(--paper); font-size:15px;}
+  .story .sname{font-size:11.5px; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:64px;}
+  .story.you .story-ring{background:var(--line); position:relative;}
+  .story-plus{position:absolute; bottom:-2px; right:-2px; width:20px;height:20px;border-radius:50%; background:var(--berry); color:#fff; display:flex; align-items:center; justify-content:center; border:2px solid var(--paper);}
+  .story-plus svg{width:12px;height:12px;}
+
+  /* ---------- PROFILE GRID (Instagram-style) ---------- */
+  .profile-tabs{display:flex; border-bottom:1px solid var(--line); margin-top:6px;}
+  .profile-tabs button{flex:1; padding:12px 0; background:none; border:none; color:var(--ink-soft); font-size:13px; font-weight:600; letter-spacing:.3px; border-bottom:2px solid transparent;}
+  .profile-tabs button.active{color:var(--ink); border-bottom-color:var(--berry);}
+  .post-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:2px; padding:2px;}
+  .grid-cell{position:relative; aspect-ratio:1/1; background:var(--paper-raised); overflow:hidden;}
+  .grid-cell img, .grid-cell video{width:100%;height:100%;object-fit:cover; display:block;}
+  .grid-cell .grid-text{padding:8px; font-size:11.5px; line-height:1.35; color:var(--ink-soft); overflow:hidden;}
+  .grid-cell .grid-play{position:absolute; top:6px; right:6px; width:16px;height:16px; filter:drop-shadow(0 0 2px rgba(0,0,0,.6));}
+  .grid-cell .grid-play svg{stroke:#fff; width:16px;height:16px;}
+
+  /* ---------- SHORTS (YouTube Shorts / Reels style) ---------- */
+  .shorts-wrap{
+    height:100vh;
+    height:calc(var(--app-vh, 1vh) * 100);
+    height:100dvh;
+    overflow-y:scroll; scroll-snap-type:y mandatory;
+    background:#000;
+  }
+  @media (max-width:640px){
+    .shorts-wrap{
+      height:calc(100vh - 64px);
+      height:calc(var(--app-vh, 1vh) * 100 - 64px);
+      height:calc(100dvh - 64px);
+    }
+  }
+  .short{
+    position:relative; height:100vh; scroll-snap-align:start;
+    height:calc(var(--app-vh, 1vh) * 100);
+    height:100dvh;
+    display:flex; align-items:center; justify-content:center; background:#000;
+    overflow:hidden;
+  }
+  @media (max-width:640px){
+    .short{
+      height:calc(100vh - 64px);
+      height:calc(var(--app-vh, 1vh) * 100 - 64px);
+      height:calc(100dvh - 64px);
+    }
+  }
+  .short video{width:100%; height:100%; object-fit:cover; display:block;}
+  .short-overlay{
+    position:absolute; left:0; right:0; bottom:0;
+    padding:18px 76px 22px 18px;
+    background:linear-gradient(0deg, rgba(0,0,0,.65), transparent 70%);
+    color:#fff;
+  }
+  .short-overlay .name{font-weight:600; font-size:14.5px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; row-gap:6px;}
+  .short-overlay .name .avatar{width:26px;height:26px;font-size:11px;}
+  .short-overlay .cap{font-size:13.5px; margin-top:6px; line-height:1.4;}
+  .short-rail{
+    position:absolute; right:10px; bottom:22px; display:flex; flex-direction:column;
+    align-items:center; gap:20px; color:#fff;
+  }
+  .short-rail button{background:none; border:none; color:#fff; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:11.5px; font-weight:600;}
+  .short-rail button svg{width:27px;height:27px; stroke:#fff; filter:drop-shadow(0 1px 3px rgba(0,0,0,.5));}
+  .short-rail button.liked svg{fill:var(--berry); stroke:var(--berry);}
+  .short-mute{
+    position:absolute; top:16px; right:16px; width:32px;height:32px; border-radius:50%;
+    background:rgba(0,0,0,.4); border:none; color:#fff; display:flex; align-items:center; justify-content:center;
+  }
+  .short-mute svg{width:16px;height:16px;stroke:#fff;}
+  .short-sound-flash{
+    position:absolute; top:50%; left:25%; transform:translate(-50%,-50%) scale(0.5);
+    pointer-events:none; opacity:0; z-index:7;
+    width:64px;height:64px; border-radius:50%; background:rgba(0,0,0,.45);
+    display:flex; align-items:center; justify-content:center;
+    animation:soundFlash .6s ease forwards;
+  }
+  .short-sound-flash svg{width:30px;height:30px; stroke:#fff;}
+  @keyframes soundFlash{
+    0%{transform:translate(-50%,-50%) scale(0.5); opacity:0;}
+    20%{transform:translate(-50%,-50%) scale(1.12); opacity:1;}
+    35%{transform:translate(-50%,-50%) scale(1); opacity:1;}
+    100%{transform:translate(-50%,-50%) scale(1); opacity:0;}
+  }
+  .short-fab{
+    position:absolute; right:60px; top:16px; width:36px;height:36px; border-radius:50%;
+    background:var(--berry); color:#fff; border:2px solid rgba(255,255,255,.85);
+    display:flex; align-items:center; justify-content:center; z-index:6;
+    box-shadow:0 3px 10px rgba(0,0,0,.35);
+  }
+  .short-fab svg{width:17px;height:17px;stroke:#fff;}
+
+  /* ---------- DOUBLE-TAP HEART BURST ---------- */
+  .short-heart-burst{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) scale(0);
+    pointer-events:none; opacity:0; z-index:7;
+    animation:heartBurst .75s ease forwards;
+  }
+  .short-heart-burst svg{width:92px;height:92px; fill:#fff; stroke:#fff; filter:drop-shadow(0 2px 10px rgba(0,0,0,.45));}
+  @keyframes heartBurst{
+    0%{transform:translate(-50%,-50%) scale(0.3); opacity:0;}
+    18%{transform:translate(-50%,-50%) scale(1.15); opacity:1;}
+    32%{transform:translate(-50%,-50%) scale(0.95); opacity:1;}
+    100%{transform:translate(-50%,-50%) scale(1); opacity:0;}
+  }
+  .heart-burst{
+    position:absolute; pointer-events:none; width:84px; height:84px;
+    opacity:0; transform:translate(-50%,-50%) scale(0.5);
+    animation:heartBurst .75s ease forwards; z-index:8;
+    filter:drop-shadow(0 2px 8px rgba(0,0,0,.45));
+  }
+  @keyframes heartBurst{
+    0%{opacity:0; transform:translate(-50%,-50%) scale(0.4);}
+    18%{opacity:1; transform:translate(-50%,-50%) scale(1.15);}
+    32%{transform:translate(-50%,-50%) scale(0.92);}
+    42%{transform:translate(-50%,-50%) scale(1);}
+    78%{opacity:1;}
+    100%{opacity:0; transform:translate(-50%,-50%) scale(1.05);}
+  }
+
+  /* ---------- PROFILE PHOTO EDIT ---------- */
+  .photo-edit{position:relative; width:84px; display:inline-block;}
+  .photo-edit-btn{
+    position:absolute; bottom:8px; right:-4px; width:28px;height:28px; border-radius:50%;
+    background:var(--ink); color:var(--paper); border:2px solid var(--paper);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .photo-edit-btn svg{width:14px;height:14px;}
+  .modal-avatar-row{display:flex; align-items:center; gap:14px; margin-bottom:4px;}
+  .modal-avatar-row .avatar{width:56px;height:56px;font-size:18px;}
+  .modal-change-photo{border:1px solid var(--line); background:var(--paper-raised); border-radius:999px; padding:7px 14px; font-size:12.5px; font-weight:600;}
+
+  /* ---------- SIGN-IN GATE ---------- */
+  .signin-screen{
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background:var(--paper); padding:24px; position:relative; overflow:hidden;
+  }
+  .signin-screen::before{
+    content:''; position:absolute; inset:-20%;
+    background:
+      radial-gradient(circle at 20% 25%, color-mix(in srgb, var(--gold) 22%, transparent), transparent 55%),
+      radial-gradient(circle at 82% 75%, color-mix(in srgb, var(--berry) 20%, transparent), transparent 55%);
+    animation:auraDrift 12s ease-in-out infinite alternate;
+    pointer-events:none;
+  }
+  @keyframes auraDrift{
+    0%{transform:translate(-2%,-1%) scale(1);}
+    100%{transform:translate(2%,2%) scale(1.08);}
+  }
+  .signin-card{
+    max-width:360px; width:100%; text-align:center;
+    background:var(--paper-raised); border:1px solid var(--line); border-radius:18px;
+    padding:36px 28px; position:relative;
+    box-shadow:0 24px 60px -20px rgba(35,26,51,.28);
+    animation:signinCardIn .6s cubic-bezier(.2,.8,.25,1) both;
+  }
+  @keyframes signinCardIn{
+    0%{opacity:0; transform:translateY(22px) scale(.96);}
+    100%{opacity:1; transform:translateY(0) scale(1);}
+  }
+  .signin-card > *{animation:signinFadeUp .5s ease both;}
+  .signin-card > h1{animation-delay:.08s;}
+  .signin-card > p{animation-delay:.14s;}
+  .signin-card > .signin-google-btn{animation-delay:.2s;}
+  .signin-card > .signin-divider{animation-delay:.26s;}
+  @keyframes signinFadeUp{
+    0%{opacity:0; transform:translateY(10px);}
+    100%{opacity:1; transform:translateY(0);}
+  }
+  .signin-google-btn{
+    width:100%; display:flex; align-items:center; justify-content:center; gap:10px;
+    padding:12px 16px; border-radius:999px; border:1px solid var(--line);
+    background:#fff; color:#3c4043; font-weight:600; font-size:14.5px;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .signin-google-btn:hover{transform:translateY(-2px); box-shadow:0 10px 22px -10px rgba(35,26,51,.35);}
+  .signin-google-btn:active{transform:translateY(0) scale(.98);}
+  .signin-google-btn:disabled{opacity:.6; transform:none; box-shadow:none;}
+  .signin-google-btn svg{transition:transform .3s ease;}
+  .signin-google-btn:hover svg{transform:rotate(-8deg) scale(1.05);}
+  .signin-divider{
+    display:flex; align-items:center; gap:10px; margin:20px 0 14px;
+    color:var(--ink-soft); font-size:12px;
+  }
+  .signin-divider::before, .signin-divider::after{content:''; flex:1; height:1px; background:var(--line);}
+  .signin-card input{
+    width:100%; border:1px solid var(--line); border-radius:4px; padding:10px 12px;
+    font-size:14px; background:var(--paper); font-family:inherit; outline:none; text-align:center;
+    transition:border-color .18s ease, box-shadow .18s ease;
+  }
+  .signin-card input:focus{border-color:var(--berry); box-shadow:0 0 0 3px var(--berry-soft);}
+  .signin-card .signin-hint{font-size:12.5px; color:var(--ink-soft); margin:0 0 10px;}
+  .signin-card .btn-ghost{width:100%; margin-top:10px; padding:10px; border-radius:999px; transition:transform .18s ease, background .18s ease;}
+  .signin-card .btn-ghost:hover{transform:translateY(-1px); background:var(--paper);}
+  .signin-error{color:#c0392b; font-size:13px; margin-top:14px; animation:signinFadeUp .3s ease both;}
+
+  /* ---------- MOBILE BOTTOM NAV ---------- */
+  .mobile-nav{
+    display:none;
+    position:fixed; bottom:0; left:0; right:0;
+    background:var(--paper-raised); border-top:1px solid var(--line);
+    padding:9px 6px calc(9px + env(safe-area-inset-bottom));
+    z-index:20;
+    justify-content:space-around;
+  }
+  .mobile-nav button{background:none; border:none; color:var(--ink-soft); padding:6px;}
+  .mobile-nav button.active{color:var(--berry);}
+  .mobile-nav svg{width:23px;height:23px;}
+  .modal-back{
+    position:fixed; inset:0; background:rgba(20,15,28,.45);
+    display:flex; align-items:center; justify-content:center; z-index:50; padding:20px;
+  }
+  .modal{
+    background:var(--paper-raised); border-radius:6px; padding:24px;
+    width:100%; max-width:380px; border:1px solid var(--line);
+  }
+  .modal h3{margin:0 0 16px; font-family:'Fraunces', serif;}
+  .modal label{display:block; font-size:12.5px; color:var(--ink-soft); margin:12px 0 5px;}
+  .modal input, .modal textarea{
+    width:100%; border:1px solid var(--line); border-radius:4px; padding:9px 11px;
+    font-size:14px; background:var(--paper); font-family:inherit; outline:none;
+  }
+  .modal-actions{display:flex; justify-content:flex-end; gap:10px; margin-top:20px;}
+  .modal-actions button{padding:9px 16px; border-radius:999px; font-size:13.5px; font-weight:600;}
+
+  .settings-section{margin-bottom:18px;}
+  .settings-label{font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-soft); margin-bottom:7px;}
+  .settings-row{
+    width:100%; display:flex; align-items:center; justify-content:space-between;
+    background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+    padding:11px 13px; font-size:14.5px; margin-bottom:6px;
+  }
+  .settings-row span{display:flex; align-items:center; gap:10px;}
+  .settings-row:hover{border-color:var(--gold);}
+  .settings-hint{font-size:12px; color:var(--ink-soft); line-height:1.5; margin:2px 2px 0;}
+  .ringtone-row.selected{border-color:var(--berry); background:var(--berry-soft);}
+  .ringtone-preview{background:none; border:none; color:var(--ink-soft); display:flex; align-items:center; justify-content:center; padding:2px;}
+  .ringtone-preview:hover{color:var(--berry);}
+  .ringtone-preview svg{width:16px;height:16px;}
+  .btn-ghost{background:none; border:1px solid var(--line);}
+  .btn-solid{background:var(--ink); color:var(--paper); border:none;}
+
+  /* ---------- RESPONSIVE OVERRIDES (kept last so they win the cascade) ---------- */
+  @media (max-width:980px){
+    .app{grid-template-columns:72px minmax(0,1fr);}
+    .panel{display:none;}
+    .navlist button .lbl{display:none;}
+    .navlist button{justify-content:center;}
+    .logo{text-align:center; font-size:15px; white-space:nowrap; overflow:hidden;}
+    .compose-btn{font-size:0;}
+    .compose-btn::before{content:'+'; font-size:20px;}
+    .theme-toggle .lbl{display:none;}
+  }
+  @media (max-width:640px){
+    .app{grid-template-columns:minmax(0,1fr); padding-bottom:64px;}
+    .sidebar{display:none;}
+    .mobile-nav{display:flex;}
+  }
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+</head>
+<body>
+
+<div class="app" id="app"></div>
+
+<div id="modalRoot"></div>
+<input type="file" id="storyFileInput" accept="image/*,video/*" style="display:none">
+
+<!-- Not touched by render() — rebuilt only by renderCallUI(), so live <video>
+     elements (and their srcObject streams) survive the app's normal 7s
+     background-sync re-renders instead of being torn down and reconnected. -->
+<div id="callRoot"></div>
+
+<nav class="mobile-nav" id="mobileNav"></nav>
+
+<script>
+// Mobile browsers' 100vh includes space behind the address bar, which is
+// taller than what's actually on screen — that's what was letting the fixed
+// bottom nav bar cover the Follow button/channel row at the bottom of each
+// Short. Modern browsers fix this with 100dvh (see the CSS), but this keeps
+// older ones correct too by measuring the real visible height directly.
+function setAppVh(){
+  document.documentElement.style.setProperty('--app-vh', (window.innerHeight * 0.01) + 'px');
+}
+setAppVh();
+window.addEventListener('resize', setAppVh);
+window.addEventListener('orientationchange', setAppVh);
+
+window.addEventListener('error', (e)=>{
+  const appEl = document.getElementById('app');
+  if(appEl && !appEl.innerHTML.trim()){
+    appEl.innerHTML = `<div class="signin-screen"><div class="signin-card">
+      <h1 class="brand" style="font-size:20px;margin-bottom:8px;">Something went wrong</h1>
+      <p style="color:var(--ink-soft);font-size:13px;line-height:1.5;">${(e.message||'Unknown error').replace(/</g,'&lt;')}</p>
+    </div></div>`;
+  }
+});
+
+/* ---------------- ICONS ---------------- */
+const icon = {
+  home:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9.5a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg>`,
+  explore: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13 13l-4.5 2.5L11 11l4.5-2.5z"/></svg>`,
+  bell: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 10a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5H4.5S6 14 6 10Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>`,
+  mail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="m4.5 6.5 7.5 6 7.5-6"/></svg>`,
+  user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.5"/><path d="M4.5 19.5c1.5-4 4-5.5 7.5-5.5s6 1.5 7.5 5.5"/></svg>`,
+  heart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.2s-7.3-4.6-9.5-9C.9 7.6 2.7 4 6.3 4c2 0 3.5 1.1 4.4 2.6l1.3 2 1.3-2C14.2 5.1 15.7 4 17.7 4c3.6 0 5.4 3.6 3.8 7.2-2.2 4.4-9.5 9-9.5 9Z"/></svg>`,
+  heartFilled: `<svg viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="0.5"><path d="M12 20.2s-7.3-4.6-9.5-9C.9 7.6 2.7 4 6.3 4c2 0 3.5 1.1 4.4 2.6l1.3 2 1.3-2C14.2 5.1 15.7 4 17.7 4c3.6 0 5.4 3.6 3.8 7.2-2.2 4.4-9.5 9-9.5 9Z"/></svg>`,
+  comment: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5h16v11H9.5L5 20v-3.5H4z"/></svg>`,
+  share: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12v6.5a1.5 1.5 0 0 0 1.5 1.5H18.5A1.5 1.5 0 0 0 20 18.5V12"/><path d="M16 7.5 12 3.5 8 7.5"/><path d="M12 3.5v13"/></svg>`,
+  plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>`,
+  moon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></svg>`,
+  sun: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>`,
+  media: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="14" height="14" rx="2"/><circle cx="8" cy="10" r="1.6"/><path d="m4 17 4-4 3 3 3-3 3 3"/><path d="m21 9-4 2.5v3L21 17V9Z"/></svg>`,
+  close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>`,
+  play: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10 8.3v7.4l6-3.7-6-3.7Z" fill="currentColor" stroke="none"/></svg>`,
+  camera: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1-2h7l1 2h2A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5v-9Z"/><circle cx="12" cy="12.5" r="3.4"/></svg>`,
+  mute: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z"/><path d="M16 16l4-4m0 4-4-4"/></svg>`,
+  unmute: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z"/><path d="M15.5 9a3.8 3.8 0 0 1 0 6M18 7a7 7 0 0 1 0 10"/></svg>`,
+  back: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 5 8 12l7 7"/></svg>`,
+  send: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12 20 4l-6.5 16-2.7-7-7.8-1Z" stroke-linejoin="round"/></svg>`,
+  phone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5.5 4h3l1.8 4.5-2 1.7a12 12 0 0 0 5.5 5.5l1.7-2L20 15v3a2 2 0 0 1-2 2A15 15 0 0 1 3.5 6a2 2 0 0 1 2-2Z"/></svg>`,
+  phoneOff: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5.5 4h3l1.8 4.5-2 1.7a12 12 0 0 0 5.5 5.5l1.7-2L20 15v3a2 2 0 0 1-2 2A15 15 0 0 1 3.5 6a2 2 0 0 1 2-2Z"/><path d="M3 3l18 18" stroke="var(--berry,#fff)"/></svg>`,
+  videoCam: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6.5" width="12" height="11" rx="2"/><path d="m15.5 10.5 5-3v9l-5-3Z" stroke-linejoin="round"/></svg>`,
+  download: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v11"/><path d="m7.5 11 4.5 4.5L16.5 11"/><path d="M4.5 18.5h15"/></svg>`,
+  micOff: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5.5a3 3 0 0 1 6 0v5a3 3 0 0 1-.2 1.1M12 15.5a5 5 0 0 1-5-5"/><path d="M17 10.5a5 5 0 0 1-1 3M12 15.5v3.5m-3.5 0h7"/><path d="M3 3l18 18"/></svg>`,
+  end: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 13.5c5-4.5 13-4.5 18 0" stroke-linecap="round"/><path d="m8.5 16 2-2.3a2.2 2.2 0 0 1 3 0l2 2.3" stroke-linecap="round"/><path d="M2 2l20 20" /></svg>`,
+  settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>`,
+};
+
+const palette = ['#A23F55','#AD8422','#4C6B6B','#6E5AA8','#B0653C','#3F7DA2'];
+function colorFor(name){ let h=0; for(const c of name) h+=c.charCodeAt(0); return palette[h%palette.length]; }
+function initials(name){ return name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
+function avatarHTML(name,size,photoUrl){
+  const styleSize = size?`;width:${size}px;height:${size}px;font-size:${size*0.32}px`:'';
+  const pic = photoUrl || (name===ME.name ? ME.photoUrl : null);
+  if(pic) return `<div class="avatar" style="${styleSize}"><img src="${pic}" alt=""></div>`;
+  return `<div class="avatar" style="background:${colorFor(name)}${styleSize}">${initials(name)}</div>`;
+}
+
+/* ---------------- FIREBASE DATABASE + CLOUDINARY MEDIA ---------------- */
+const FIREBASE_URL = 'https://vadiraj-jewellers-d03e9-default-rtdb.firebaseio.com';
+const DATA_ROOT = 'vamshiApp'; // posts, shorts, likes, comments and profile stay in Firebase Realtime Database
+const fbPath = p => `${FIREBASE_URL}/${DATA_ROOT}/${p}.json`;
+
+/*
+ * GOOGLE SIGN-IN SETUP (required for multi-user accounts to work):
+ * 1. Firebase Console → Authentication → Get started → Sign-in method → enable "Google" → Save.
+ * 2. Firebase Console → Project settings (gear icon) → General tab → "Your apps" →
+ *    if no web app exists yet, click "</>" to register one (no hosting needed).
+ * 3. Copy the firebaseConfig object shown there and paste its values in below.
+ */
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyCm4egqJxAj___0KIzH9uB9JVKmLXD2GLY',
+  authDomain: 'vadiraj-jewellers-d03e9.firebaseapp.com',
+  databaseURL: FIREBASE_URL,
+  projectId: 'vadiraj-jewellers-d03e9',
+  storageBucket: 'vadiraj-jewellers-d03e9.firebasestorage.app',
+  messagingSenderId: '853425928215',
+  appId: '1:853425928215:web:cccad3126a8e5cdd864452',
+};
+let auth = null, googleProvider = null, firebaseInitError = null;
+try{
+  firebase.initializeApp(FIREBASE_CONFIG);
+  auth = firebase.auth();
+  googleProvider = new firebase.auth.GoogleAuthProvider();
+}catch(err){
+  // Most often this means the Firebase SDK script itself never loaded —
+  // an ad blocker, browser extension, or network/firewall blocking
+  // www.gstatic.com. Caught here so the page can say so instead of
+  // silently staying blank.
+  firebaseInitError = err;
+  console.error('Firebase failed to initialize:', err);
+}
+
+// ---- Phone sign-in state ----
+let phoneStep = 'input';        // 'input' | 'code'
+let phoneNumberValue = '';
+let phoneConfirmation = null;
+let recaptchaVerifier = null;
+
+// Every Realtime Database call carries the current user's ID token so the
+// security rules below can check auth.uid. Reads stay public either way.
+async function authQuery(){
+  const user = auth && auth.currentUser;
+  if(!user) return '';
+  try{ return '?auth=' + encodeURIComponent(await user.getIdToken()); }
+  catch(err){ console.error('Could not get ID token:', err); return ''; }
+}
+
+/*
+ * Media is NOT stored in Firebase Storage.
+ * Cloudinary stores the image/video files and Firebase only stores the returned URL.
+ *
+ * IMPORTANT: create an UNSIGNED upload preset in your Cloudinary account and put
+ * your Cloud Name + preset below. Never put a Cloudinary API Secret in this file.
+ */
+const CLOUDINARY_CLOUD_NAME = 'uv3ua3b7';
+const CLOUDINARY_UPLOAD_PRESET = 'Vamshi';
+const MAX_MEDIA_MB = 100;
+const MAX_SHORT_SECONDS = 180; // 3 minutes
+
+function uploadToStorage(file, onProgress){
+  return new Promise((resolve, reject)=>{
+    if(!CLOUDINARY_CLOUD_NAME || CLOUDINARY_CLOUD_NAME === 'YOUR_CLOUD_NAME'){
+      reject(new Error('Cloudinary is not configured. Set CLOUDINARY_CLOUD_NAME in the HTML file.'));
+      return;
+    }
+    if(!CLOUDINARY_UPLOAD_PRESET || CLOUDINARY_UPLOAD_PRESET === 'YOUR_UNSIGNED_UPLOAD_PRESET'){
+      reject(new Error('Cloudinary is not configured. Set an unsigned CLOUDINARY_UPLOAD_PRESET in the HTML file.'));
+      return;
+    }
+
+    const resourceType = file.type && file.type.startsWith('video/') ? 'video' : 'image';
+    const url = `https://api.cloudinary.com/v1_1/${encodeURIComponent(CLOUDINARY_CLOUD_NAME)}/${resourceType}/upload`;
+    const form = new FormData();
+    form.append('file', file);
+    form.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+    form.append('folder', `${DATA_ROOT}/media`);
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url, true);
+    xhr.upload.onprogress = e => {
+      if(e.lengthComputable && onProgress) onProgress(Math.round(e.loaded/e.total*100));
+    };
+    xhr.onload = () => {
+      let res = null;
+      try{ res = JSON.parse(xhr.responseText || '{}'); }catch(e){}
+      if(xhr.status>=200 && xhr.status<300 && res && res.secure_url){
+        resolve(res.secure_url);
+      }else{
+        const message = res?.error?.message || `Cloudinary upload failed (${xhr.status})`;
+        reject(new Error(message));
+      }
+    };
+    xhr.onerror = () => reject(new Error('Network error reaching Cloudinary. Check your internet connection and Cloudinary upload preset.'));
+    xhr.onabort = () => reject(new Error('Upload cancelled.'));
+    xhr.send(form);
+  });
+}
+
+let syncStatus = 'connecting'; // connecting | online | offline
+function syncLabel(){
+  if(syncStatus==='online') return '🟢 Synced';
+  if(syncStatus==='connecting') return '🟡 Connecting…';
+  return '🔴 Offline — changes stay on this device';
+}
+
+async function fbGet(path){
+  const res = await fetch(fbPath(path) + await authQuery());
+  if(!res.ok) throw new Error('GET '+path+' failed: '+res.status);
+  return res.json();
+}
+async function fbPost(path, data){
+  const res = await fetch(fbPath(path) + await authQuery(), { method:'POST', body:JSON.stringify(data) });
+  if(!res.ok) throw new Error('POST '+path+' failed: '+res.status);
+  return res.json(); // {name: "-Nxxxxx"}
+}
+async function fbPatch(path, data){
+  const res = await fetch(fbPath(path) + await authQuery(), { method:'PATCH', body:JSON.stringify(data) });
+  if(!res.ok) throw new Error('PATCH '+path+' failed: '+res.status);
+  return res.json();
+}
+async function fbPut(path, data){
+  const res = await fetch(fbPath(path) + await authQuery(), { method:'PUT', body:JSON.stringify(data) });
+  if(!res.ok) throw new Error('PUT '+path+' failed: '+res.status);
+  return res.json();
+}
+async function fbDelete(path){
+  const res = await fetch(fbPath(path) + await authQuery(), { method:'DELETE' });
+  if(!res.ok) throw new Error('DELETE '+path+' failed: '+res.status);
+  return res.json();
+}
+
+function timeAgo(ts){
+  if(!ts) return 'now';
+  const s = Math.floor((Date.now()-ts)/1000);
+  if(s<45) return 'now';
+  if(s<3600) return Math.floor(s/60)+'m';
+  if(s<86400) return Math.floor(s/3600)+'h';
+  return Math.floor(s/86400)+'d';
+}
+
+// Cloudinary will force a real file download (instead of navigating to/playing
+// the video in the browser tab) when the fl_attachment flag is present in the
+// delivery URL. Falls back to returning the URL unchanged for anything that
+// isn't a Cloudinary URL (e.g. a not-yet-synced local blob).
+function downloadUrlFor(url){
+  if(!url) return url;
+  return url.includes('/upload/') ? url.replace('/upload/', '/upload/fl_attachment/') : url;
+}
+
+function postsObjToArray(obj){
+  return Object.entries(obj||{}).map(([id,p])=>({
+    id,
+    author:p.author, handle:p.handle, authorId:p.authorId||null, photoUrl:p.photoUrl||null, createdAt:p.createdAt||Date.now(),
+    text:p.text, mediaUrl:p.mediaUrl||null, mediaType:p.mediaType||null, downloadable:!!p.downloadable,
+    likes: Object.keys(p.likedBy||{}).length,
+    liked: !!(ME && p.likedBy && p.likedBy[ME.uid]),
+    comments: Object.entries(p.comments||{}).map(([cid,c])=>({id:cid,name:c.name,text:c.text,createdAt:c.createdAt||0}))
+      .sort((a,b)=>a.createdAt-b.createdAt)
+  }));
+}
+
+/* ---------------- STATE ---------------- */
+let ME = null; // populated after Google sign-in; see ensureUserProfile()
+let posts = [];
+
+function blankProfile(user){
+  const emailOrPhone = user.email || user.phoneNumber || user.uid;
+  const base = emailOrPhone.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g,'');
+  return {
+    uid: user.uid,
+    name: user.displayName || (user.phoneNumber ? 'New user' : 'New user'),
+    handle: '@' + (base || user.uid.slice(0,8)),
+    bio: '',
+    followers: 0,
+    following: 0,
+    photoUrl: user.photoURL || null,
+    followingIds: {},   // uids this account follows -> true
+    strikes: 0,         // number of times a video was reported past the threshold
+    banned: false,      // set true once strikes cross the ban threshold
+  };
+}
+
+let justSignedUp = false; // true for exactly the render right after a brand-new account is created
+
+// Loads this Google account's profile from Firebase, creating one on first sign-in.
+// Returns false (and signs the user back out) if the account is banned.
+async function ensureUserProfile(user){
+  let saved = null;
+  try{ saved = await fbGet(`users/${user.uid}`); }
+  catch(err){ console.error('Could not load profile:', err); }
+  if(!saved){
+    saved = blankProfile(user);
+    justSignedUp = true;
+    let created = false;
+    // Try twice: right after a fresh sign-in, auth.currentUser's ID token can
+    // occasionally lag a beat behind onAuthStateChanged firing, which makes
+    // the very first write get rejected. A short retry covers that without
+    // making the person re-open the app.
+    for(let attempt=0; attempt<2 && !created; attempt++){
+      try{
+        await fbPut(`users/${user.uid}`, saved);
+        created = true;
+      }catch(err){
+        console.error(`Could not create profile (attempt ${attempt+1}):`, err);
+        if(attempt===0) await new Promise(r=>setTimeout(r, 800));
+      }
+    }
+    if(!created){
+      // Don't pretend this worked — without a real Firebase record, no one
+      // else's Explore/Suggested list will ever show this account, and this
+      // same silent failure would just repeat on every future sign-in.
+      syncStatus = 'offline';
+      alert('Your profile could not be saved to the server. You can keep using the app on this device, but other people won\'t be able to see your account yet — please check your connection and reload.');
+    }
+  }
+  if(saved.banned){
+    return false;
+  }
+  ME = {
+    uid: user.uid,
+    name: saved.name || user.displayName || 'New user',
+    handle: saved.handle || ('@'+user.uid.slice(0,8)),
+    bio: saved.bio || '',
+    followers: saved.followers || 0,
+    following: saved.following || 0,
+    photoUrl: saved.photoUrl || user.photoURL || null,
+    followingIds: saved.followingIds || {},
+    strikes: saved.strikes || 0,
+    ringtone: saved.ringtone || 'classic',
+  };
+  return true;
+}
+
+// Pulls every registered profile from Firebase so Explore's profile search
+// and the "Suggested for you" rail show real accounts instead of demo ones.
+async function loadUsersDirectory(){
+  try{
+    const raw = await fbGet('users') || {};
+
+    // Followers are derived from the real followingIds of every account.
+    // This means User B immediately gets a follower when User A follows B,
+    // without trying to write into User B's Firebase profile (which can be
+    // blocked by normal Firebase security rules).
+    followerCounts = {};
+    Object.entries(raw).forEach(([uid,u])=>{
+      const followingIds = (u && u.followingIds) || {};
+      Object.keys(followingIds).forEach(targetUid=>{
+        if(targetUid && followingIds[targetUid] === true){
+          followerCounts[targetUid] = (followerCounts[targetUid]||0) + 1;
+        }
+      });
+    });
+
+    allUsers = Object.entries(raw)
+      .filter(([uid])=>uid!==ME.uid)
+      .map(([uid,u])=>({
+        uid,
+        name:u?.name || 'Someone',
+        handle:u?.handle || ('@'+uid.slice(0,8)),
+        photoUrl:u?.photoUrl || null,
+        following: !!(ME.followingIds && ME.followingIds[uid]),
+        followingIds: u?.followingIds || {},
+        followers: followerCounts[uid] || 0,
+        followingCount: Object.keys(u?.followingIds || {}).length
+      }));
+
+    suggestions = allUsers.slice(0,5);
+    ME.followers = followerCounts[ME.uid] || 0;
+  }catch(err){
+    console.error('Could not load users directory:', err);
+  }
+}
+
+/* ---------------- SHORTS (vertical videos) ---------------- */
+const SEED_SHORTS = []; // demo creators removed — real Shorts come from real uploads only
+// Any author name in this list is treated as demo/placeholder content and is
+// swept out of Firebase automatically the first time the app loads (see purgeDemoContent()).
+const DEMO_AUTHOR_NAMES = ['Aisha Rao','Noah Fischer','Lina Torres','Dev Kapoor','Priya Menon'];
+let shorts = [];
+
+function shortsObjToArray(obj){
+  return Object.entries(obj||{}).map(([id,s])=>({
+    id, author:s.author, handle:s.handle, authorId:s.authorId||null, photoUrl:s.photoUrl||null, createdAt:s.createdAt||Date.now(),
+    caption:s.caption||'', src:s.src, downloadable:!!s.downloadable,
+    likes: Object.keys(s.likedBy||{}).length,
+    liked: !!(ME && s.likedBy && s.likedBy[ME.uid]),
+    comments: Object.entries(s.comments||{}).map(([cid,c])=>({id:cid,name:c.name,text:c.text,createdAt:c.createdAt||0}))
+      .sort((a,b)=>a.createdAt-b.createdAt),
+    reports:s.reports||0
+  }));
+}
+
+/* ---------------- STORIES (24h, Instagram-style) ---------------- */
+const STORY_LIFETIME_MS = 24*3600*1000;
+let stories = [];          // active (not-yet-expired) stories from everyone
+let storyUploadPct = null; // null when idle, else 0-100 while a story uploads
+let showStoryViewer = null; // the story object currently open full-screen, or null
+
+async function loadStories(){
+  try{
+    const raw = await fbGet('stories');
+    const now = Date.now();
+    stories = Object.entries(raw||{})
+      .map(([id,s])=>({ id, authorId:s.authorId, name:s.name, handle:s.handle, photoUrl:s.photoUrl||null,
+        mediaUrl:s.mediaUrl, mediaType:s.mediaType||'image', createdAt:s.createdAt||now }))
+      .filter(s=>now - s.createdAt < STORY_LIFETIME_MS)
+      .sort((a,b)=>b.createdAt-a.createdAt);
+  }catch(err){ console.error('Could not load stories:', err); }
+}
+
+function myActiveStory(){
+  return stories.find(s=>s.authorId===ME.uid) || null;
+}
+
+const SEED_POSTS = []; // demo creators removed — the feed starts empty until real people post
+
+async function seedIfEmpty(){
+  // Each check runs independently — a denied/broken path (e.g. a Firebase
+  // rules 401 on just "shorts") shouldn't stop posts/shorts from seeding.
+  try{
+    const existing = await fbGet('posts');
+    if(!existing){ for(const p of SEED_POSTS){ await fbPost('posts', p); } }
+  }catch(err){ console.error('Could not check/seed "posts" (check Firebase rules for this path):', err); }
+
+  try{
+    const existingShorts = await fbGet('shorts');
+    if(!existingShorts){ for(const s of SEED_SHORTS){ await fbPost('shorts', s); } }
+  }catch(err){ console.error('Could not check/seed "shorts" (check Firebase rules for this path):', err); }
+}
+
+let demoPurgeDone = false;
+// One-time cleanup: deletes any posts/shorts left over in Firebase from the
+// old placeholder creators (Aisha, Noah, Lina, Dev, Priya) so real accounts
+// aren't sharing the feed with demo data anymore.
+async function purgeDemoContent(){
+  if(demoPurgeDone) return;
+  demoPurgeDone = true;
+  try{
+    const rawPosts = await fbGet('posts');
+    for(const [id,p] of Object.entries(rawPosts||{})){
+      if(DEMO_AUTHOR_NAMES.includes(p.author)){
+        await fetch(fbPath('posts/'+id) + await authQuery(), { method:'DELETE' }).catch(()=>{});
+      }
+    }
+  }catch(err){ console.error('Demo post cleanup skipped:', err); }
+  try{
+    const rawShorts = await fbGet('shorts');
+    for(const [id,s] of Object.entries(rawShorts||{})){
+      if(DEMO_AUTHOR_NAMES.includes(s.author)){
+        await fetch(fbPath('shorts/'+id) + await authQuery(), { method:'DELETE' }).catch(()=>{});
+      }
+    }
+  }catch(err){ console.error('Demo shorts cleanup skipped:', err); }
+}
+
+async function loadFromFirebase(quiet){
+  if(!quiet) syncStatus='connecting';
+  await seedIfEmpty();
+  await purgeDemoContent();
+
+  // Fetch independently — allSettled means one 401/network error on "shorts"
+  // no longer blanks out posts that loaded just fine.
+  const [postsRes, shortsRes] = await Promise.allSettled([
+    fbGet('posts'), fbGet('shorts')
+  ]);
+
+  if(postsRes.status==='fulfilled'){
+    posts = postsObjToArray(postsRes.value);
+  }else{
+    console.error('Posts sync failed:', postsRes.reason);
+    if(posts.length===0) posts = SEED_POSTS.map((p,i)=>({id:'local-'+i, ...p, liked:false}));
+  }
+
+  if(shortsRes.status==='fulfilled'){
+    shorts = shortsObjToArray(shortsRes.value).sort((a,b)=>b.createdAt-a.createdAt);
+    applyViralBadges();
+  }else{
+    console.error('Shorts sync failed:', shortsRes.reason);
+    if(shorts.length===0) shorts = SEED_SHORTS.map((s,i)=>({id:'local-short-'+i, ...s}));
+  }
+
+  // These four don't depend on each other, so fetch them concurrently instead
+  // of one-by-one — this was the biggest chunk of the slow-startup chain,
+  // since each was a separate network round trip taken in series.
+  await Promise.allSettled([
+    refreshMyCounts(),
+    loadUsersDirectory(),
+    loadStories(),
+    loadNotifications(),
+    loadThreads()
+  ]);
+  notifyNewActivity();
+
+  const anyFailed = [postsRes, shortsRes].some(r=>r.status==='rejected');
+  syncStatus = anyFailed ? 'offline' : 'online';
+}
+
+// A creator with 5+ Shorts uploaded is treated as a "trending creator" —
+// their earliest Short gets a 🔥 badge and the whole batch is boosted to the
+// top of the feed, newest trending creators first.
+function applyViralBadges(){
+  const byAuthor = {};
+  shorts.forEach(s=>{ const k=s.authorId||s.handle; (byAuthor[k]=byAuthor[k]||[]).push(s); });
+  shorts.forEach(s=>s.viral=false);
+  Object.values(byAuthor).forEach(group=>{
+    if(group.length>=5){
+      const earliest = group.slice().sort((a,b)=>a.createdAt-b.createdAt)[0];
+      earliest.viral = true;
+    }
+  });
+  shorts.sort((a,b)=>{
+    if(a.viral!==b.viral) return a.viral ? -1 : 1;
+    return b.createdAt-a.createdAt;
+  });
+}
+
+// Suggestions are now real registered accounts pulled from Firebase (see loadUsersDirectory()),
+// never hardcoded demo people.
+let allUsers = [];       // every registered profile, minus yourself
+let followerCounts = {}; // uid -> number of other users who list it in followingIds
+let suggestions = [];    // a slice of allUsers shown in the right rail / stories bar
+let exploreQuery = '';   // current text in the profile-search box on Explore
+
+const trends = [
+  {tag:'#buildinpublic', n:'12.4K posts'},
+  {tag:'#slowmornings', n:'8.1K posts'},
+  {tag:'#deskgoals', n:'5.7K posts'},
+  {tag:'#firstdraft', n:'3.2K posts'},
+];
+
+let notifications = []; // loaded from Firebase per-account by loadNotifications()
+let threads = [];       // this account's message threads, loaded by loadThreads()
+
+/* ---------------- DEVICE NOTIFICATIONS ----------------
+ * A real OS/browser push-style notification — the same idea as the "ping"
+ * Claude's own app sends when a response finishes: something happens while
+ * you're not looking at the tab, and your device tells you about it.
+ * Uses the standard Notification API (permission has to be granted by the
+ * person first — browsers won't allow silent notifications).
+ */
+let notifPermissionState = (typeof Notification!=='undefined') ? Notification.permission : 'unsupported';
+let seenNotificationIds = new Set(); // notification ids we've already device-notified for
+let seenThreadTimestamps = {};       // otherUid -> lastTs already device-notified for
+let notifBaselineDone = false;       // true once the first load's existing activity has been recorded (so we don't fire a burst of notifications for old stuff on sign-in)
+let activeConversationUid = null; // uid of the person the conversation view is currently showing
+let conversationMessages = [];    // messages for the open conversation, oldest first
+
+let view = 'shorts';      // shorts | home | explore | notifications | messages | conversation | profile | creatorProfile
+let viewingCreator = null; // {uid,name,handle,photoUrl,following} shown by creatorProfile view
+const REPORT_THRESHOLD = 10;     // reports before a video is auto-removed
+const STRIKE_BAN_THRESHOLD = 2;  // strikes before the uploader's account is banned
+let showEditModal = false;
+let pendingMedia = null;  // { file, previewUrl, type: 'image'|'video' } — chosen but not yet posted
+let uploadPct = null;     // null when not uploading, else 0-100
+let composerDraftText = ''; // preserves in-progress caption text across re-renders
+let photoUploadPct = null;  // null when not uploading a profile photo, else 0-100
+let showUploadShortModal = false;
+let showSettingsModal = false;
+let pendingShortFile = null; // { file, previewUrl } — chosen but not yet posted
+let shortUploadPct = null;
+let shortCaptionDraft = '';
+let shortDownloadableDraft = false; // the "allow downloads" on/off toggle in the upload modal
+
+// Follow/unfollow a real account by uid, persisting to Firebase and updating
+// every place that account shows up on screen (suggestions, Explore, the
+// creator-profile view, and the follow button inside a Short's overlay).
+async function toggleFollow(uid){
+  if(!uid || uid===ME.uid) return;
+
+  const previousIds = {...(ME.followingIds || {})};
+  const wasFollowing = !!previousIds[uid];
+  const nextIds = {...previousIds};
+
+  if(wasFollowing) delete nextIds[uid];
+  else nextIds[uid] = true;
+
+  const nextFollowing = Object.keys(nextIds).length;
+
+  // Persist first. If Firebase rejects the write, restore the old state so
+  // the button/count never claims a follow that wasn't actually saved.
+  try{
+    await fbPatch(`users/${ME.uid}`, {
+      followingIds: nextIds,
+      following: nextFollowing
+    });
+
+    ME.followingIds = nextIds;
+    ME.following = nextFollowing;
+
+    const newState = !wasFollowing;
+    allUsers.forEach(u=>{ if(u.uid===uid) u.following = newState; });
+    suggestions.forEach(u=>{ if(u.uid===uid) u.following = newState; });
+    if(viewingCreator && viewingCreator.uid===uid) viewingCreator.following = newState;
+    if(newState) sendNotification(uid, { type:'follow', text:`${ME.name} started following you` });
+
+    syncStatus='online';
+
+    // Recalculate followers from every account's followingIds. This updates
+    // the target profile's Followers number immediately on every screen.
+    await loadUsersDirectory();
+    if(viewingCreator && viewingCreator.uid===uid){
+      const freshTarget = allUsers.find(u=>u.uid===uid);
+      if(freshTarget) viewingCreator = {...freshTarget};
+      viewingCreator.followers = followerCounts[uid] || 0;
+    }
+    // Immediately refresh the visible Follow/Followers UI.
+    render();
+  }catch(err){
+    ME.followingIds = previousIds;
+    ME.following = Object.keys(previousIds).length;
+    console.error('Could not sync follow:', err);
+    syncStatus='offline';
+    alert('Could not update Follow right now. Please check your connection and try again.');
+  }
+}
+
+/* ---------------- NOTIFICATIONS ---------------- */
+// Fire-and-forget: writes one notification into the recipient's own list.
+// Never notifies yourself, and a failure here should never block whatever
+// action (follow/like/comment) triggered it.
+async function sendNotification(toUid, data){
+  if(!toUid || !ME || toUid===ME.uid) return;
+  try{
+    await fbPost(`notifications/${toUid}`, {
+      fromUid: ME.uid,
+      fromName: ME.name,
+      fromHandle: ME.handle,
+      fromPhoto: ME.photoUrl || null,
+      read: false,
+      createdAt: Date.now(),
+      ...data
+    });
+  }catch(err){ console.error('Could not send notification:', err); }
+}
+
+async function loadNotifications(){
+  if(!ME) return;
+  try{
+    const raw = await fbGet(`notifications/${ME.uid}`);
+    notifications = Object.entries(raw||{})
+      .map(([id,n])=>({id, ...n}))
+      .sort((a,b)=>b.createdAt-a.createdAt);
+  }catch(err){ console.error('Could not load notifications:', err); }
+}
+
+// Marks every currently-loaded notification as read, both on screen and in
+// Firebase. Called when the Notifications tab is opened.
+async function markNotificationsRead(){
+  const unread = notifications.filter(n=>!n.read);
+  if(unread.length===0) return;
+  unread.forEach(n=>n.read=true);
+  render();
+  try{
+    await Promise.all(unread.map(n=>fbPatch(`notifications/${ME.uid}/${n.id}`, { read:true })));
+  }catch(err){ console.error('Could not mark notifications read:', err); }
+}
+
+// Asks the browser/OS for notification permission. Must be called from a
+// direct user click (browsers block silent/auto permission prompts).
+async function requestDeviceNotifications(){
+  if(typeof Notification==='undefined'){
+    alert('Notifications are not supported in this browser.');
+    return;
+  }
+  if(Notification.permission==='granted'){ notifPermissionState='granted'; render(); return; }
+  if(Notification.permission==='denied'){
+    alert('Notifications are blocked for this site. You can re-enable them from your browser\'s site settings.');
+    return;
+  }
+  try{
+    notifPermissionState = await Notification.requestPermission();
+  }catch(err){ console.error('Notification permission request failed:', err); }
+  render();
+}
+
+function notifButtonLabel(){
+  if(typeof Notification==='undefined') return 'Notifications unavailable';
+  if(notifPermissionState==='granted') return 'Notifications on';
+  if(notifPermissionState==='denied') return 'Notifications blocked';
+  return 'Enable notifications';
+}
+
+// Fires a real device notification. Only when the tab isn't already focused —
+// no need to buzz the phone for something already on screen.
+function showDeviceNotification(title, body, tag){
+  if(typeof Notification==='undefined' || Notification.permission!=='granted') return;
+  if(document.visibilityState==='visible') return;
+  try{
+    const n = new Notification(title, { body, tag, icon: ME && ME.photoUrl ? ME.photoUrl : undefined });
+    n.onclick = ()=>{ window.focus(); n.close(); };
+  }catch(err){ console.error('Could not show device notification:', err); }
+}
+
+// Diffs the just-refreshed notifications/threads against what we've already
+// notified for, and fires a device notification for anything genuinely new.
+// Called after every loadFromFirebase() so it runs on the 7s background sync.
+function notifyNewActivity(){
+  if(!notifBaselineDone){
+    // First load after sign-in: record everything as "already seen" instead
+    // of notifying for a person's entire notification history at once.
+    notifications.forEach(n=>seenNotificationIds.add(n.id));
+    threads.forEach(t=>{ seenThreadTimestamps[t.uid] = t.lastTs||0; });
+    notifBaselineDone = true;
+    return;
+  }
+  notifications.forEach(n=>{
+    if(!seenNotificationIds.has(n.id)){
+      seenNotificationIds.add(n.id);
+      showDeviceNotification(n.fromName || 'Vamshi', n.text || 'New activity', 'notif-'+n.id);
+    }
+  });
+  threads.forEach(t=>{
+    const prevTs = seenThreadTimestamps[t.uid] || 0;
+    if((t.lastTs||0) > prevTs){
+      seenThreadTimestamps[t.uid] = t.lastTs;
+      showDeviceNotification(t.name || 'New message', t.lastText || '', 'thread-'+t.uid);
+    }
+  });
+}
+
+/* ---------------- MESSAGES (DMs) ---------------- */
+let messageActionTarget = null; // id of the message the action sheet is open for
+let lastBubbleTap = { id:null, time:0 };
+function conversationIdFor(uidA, uidB){ return [uidA, uidB].sort().join('_'); }
+
+async function loadThreads(){
+  if(!ME) return;
+  try{
+    const raw = await fbGet(`threads/${ME.uid}`);
+    threads = Object.entries(raw||{})
+      .map(([uid,t])=>({uid, ...t}))
+      .sort((a,b)=>(b.lastTs||0)-(a.lastTs||0));
+  }catch(err){ console.error('Could not load message threads:', err); }
+}
+
+async function loadConversation(otherUid){
+  if(!ME || !otherUid) return;
+  try{
+    const raw = await fbGet(`messages/${conversationIdFor(ME.uid, otherUid)}`);
+    conversationMessages = Object.entries(raw||{})
+      .map(([id,m])=>({id, ...m}))
+      .sort((a,b)=>a.createdAt-b.createdAt);
+  }catch(err){ console.error('Could not load conversation:', err); }
+}
+
+async function openConversation(uid){
+  if(!uid || !ME || uid===ME.uid) return;
+  activeConversationUid = uid;
+  view = 'conversation';
+  render();
+  window.scrollTo(0,0);
+  await loadConversation(uid);
+  render();
+  scrollConvoToBottom();
+}
+
+function scrollConvoToBottom(){
+  const el = document.querySelector('.convo-msgs');
+  if(el) el.scrollTop = el.scrollHeight;
+}
+
+async function sendMessage(toUid, text){
+  const clean = (text||'').trim();
+  if(!toUid || !clean || !ME) return;
+  const convoId = conversationIdFor(ME.uid, toUid);
+  const msg = { from: ME.uid, to: toUid, text: clean, createdAt: Date.now() };
+
+  // Show it immediately, then persist.
+  conversationMessages.push({ id:'local-'+Date.now(), ...msg });
+  render();
+  scrollConvoToBottom();
+
+  try{
+    await fbPost(`messages/${convoId}`, msg);
+
+    const other = allUsers.find(u=>u.uid===toUid)
+      || (viewingCreator && viewingCreator.uid===toUid ? viewingCreator : null);
+
+    await fbPatch(`threads/${ME.uid}`, { [toUid]: {
+      otherUid: toUid,
+      name: other ? other.name : 'User',
+      handle: other ? other.handle : '',
+      photoUrl: other ? (other.photoUrl||null) : null,
+      lastText: clean,
+      lastTs: msg.createdAt
+    }});
+    await fbPatch(`threads/${toUid}`, { [ME.uid]: {
+      otherUid: ME.uid,
+      name: ME.name,
+      handle: ME.handle,
+      photoUrl: ME.photoUrl || null,
+      lastText: clean,
+      lastTs: msg.createdAt
+    }});
+
+    sendNotification(toUid, { type:'message', text:`${ME.name} sent you a message` });
+
+    // A message we just sent updates our own thread's lastTs too — record it
+    // now so the next background sync doesn't mistake it for new activity
+    // and fire a device notification for our own outgoing message.
+    seenThreadTimestamps[toUid] = msg.createdAt;
+
+    syncStatus='online';
+    await loadConversation(toUid);
+    await loadThreads();
+    render();
+    scrollConvoToBottom();
+  }catch(err){
+    console.error('Could not send message:', err);
+    syncStatus='offline';
+  }
+}
+
+// Bottom-sheet menu shown on double-tapping a message bubble. Self-contained
+// against #modalRoot only (same pattern as shortCommentsModal) so opening it
+// doesn't tear down/re-fetch the whole conversation view.
+function messageActionModal(){
+  const m = conversationMessages.find(x=>x.id===messageActionTarget);
+  if(!m) return '';
+  const mine = m.from===ME.uid && !m.deleted;
+  return `
+  <div class="modal-back" id="msgActionBack" style="align-items:flex-end; padding:0;">
+    <div class="msg-action-sheet">
+      ${mine ? `<button class="danger" id="deleteForEveryoneBtn">Delete for everyone</button>` : ``}
+      <button id="deleteForMeBtn">Delete for only me</button>
+      <button id="cancelMsgActionBtn">Cancel</button>
+    </div>
+  </div>`;
+}
+function openMessageActions(messageId){
+  messageActionTarget = messageId;
+  document.getElementById('modalRoot').innerHTML = messageActionModal();
+  bindMessageActionModal();
+}
+function closeMessageActions(){
+  messageActionTarget = null;
+  document.getElementById('modalRoot').innerHTML = '';
+}
+function bindMessageActionModal(){
+  const back = document.getElementById('msgActionBack');
+  if(back) back.onclick = (e)=>{ if(e.target.id==='msgActionBack') closeMessageActions(); };
+  const cancelBtn = document.getElementById('cancelMsgActionBtn');
+  if(cancelBtn) cancelBtn.onclick = closeMessageActions;
+  const everyoneBtn = document.getElementById('deleteForEveryoneBtn');
+  if(everyoneBtn) everyoneBtn.onclick = ()=>deleteMessageForEveryone(messageActionTarget);
+  const meBtn = document.getElementById('deleteForMeBtn');
+  if(meBtn) meBtn.onclick = ()=>deleteMessageForMe(messageActionTarget);
+}
+
+async function deleteMessageForEveryone(messageId){
+  const m = conversationMessages.find(x=>x.id===messageId);
+  if(!m || m.from!==ME.uid || !activeConversationUid) return;
+  const convoId = conversationIdFor(ME.uid, activeConversationUid);
+  m.deleted = true;
+  delete m.text;
+  closeMessageActions();
+  render();
+  scrollConvoToBottom();
+  try{
+    await fbPut(`messages/${convoId}/${messageId}`, { from:m.from, to:m.to, createdAt:m.createdAt, deleted:true });
+    syncStatus='online';
+  }catch(err){
+    console.error('Could not delete message for everyone:', err);
+    syncStatus='offline';
+  }
+}
+
+async function deleteMessageForMe(messageId){
+  if(!activeConversationUid) return;
+  const convoId = conversationIdFor(ME.uid, activeConversationUid);
+  const m = conversationMessages.find(x=>x.id===messageId);
+  if(!m) return;
+  m.deletedFor = { ...(m.deletedFor||{}), [ME.uid]: true };
+  closeMessageActions();
+  render();
+  try{
+    await fbPut(`messages/${convoId}/${messageId}/deletedFor/${ME.uid}`, true);
+    syncStatus='online';
+  }catch(err){
+    console.error('Could not delete message for you:', err);
+    syncStatus='offline';
+  }
+}
+
+// Re-pulls this device's own follower/following numbers (and followingIds,
+// in case you followed someone from another phone) straight from Firebase.
+// Without this, ME stayed frozen at whatever it was when you signed in, so a
+// follow that happened on a different device never showed up here.
+async function refreshMyCounts(){
+  try{
+    const fresh = await fbGet(`users/${ME.uid}`);
+    if(!fresh) return;
+    if(fresh.banned){ try{ await auth.signOut(); }catch(e){} return; }
+    ME.following = Object.keys(fresh.followingIds || {}).length;
+    ME.followingIds = fresh.followingIds || {};
+    syncStatus='online';
+  }catch(err){ console.error('Could not refresh follower/following counts:', err); syncStatus='offline'; }
+}
+
+/* ---------------- VOICE / VIDEO CALLS (WebRTC, signaled over Firebase) ----------------
+ * Realtime Database here is REST-only (no onValue listeners — see fbGet/fbPost above),
+ * so signaling is done by short-interval polling instead of push events:
+ *   - callInvites/{uid}/{callId}   -> ringing invites waiting for that person (polled every ~4s)
+ *   - calls/{callId}/participants  -> who has actually joined (polled every ~2s while on a call)
+ *   - calls/{callId}/signals/{a__b}-> offer/answer/ICE exchanged between each pair of participants
+ * For any given pair, whichever uid sorts first (string compare) is always the offerer —
+ * deterministic, so it works the same whether it's a 1-1 call or a mesh of several people,
+ * and avoids two people racing to both send offers at once.
+ * NOTE: only public STUN is configured (no TURN server), so a call between two networks
+ * that both use strict/symmetric NAT may fail to connect — that requires a TURN relay,
+ * which isn't something this static, serverless app has.
+ */
+// Whether the user has turned Shorts sound on. Global (not per-video) so the
+// preference carries over as they scroll between Shorts, instead of every
+// freshly-mounted <video> silently reverting to muted.
+let shortsSoundOn = false;
+
+const ICE_SERVERS = [
+  { urls:'stun:stun.l.google.com:19302' },
+  { urls:'stun:stun1.l.google.com:19302' },
+  // STUN alone can't traverse symmetric NATs (common on carrier/mobile and
+  // corporate networks) — calls between two such users would just hang
+  // trying to connect. A TURN relay is the fallback for that case. Swap in
+  // your own TURN credentials before shipping; this placeholder will not work.
+  { urls:'turn:YOUR_TURN_SERVER:3478', username:'YOUR_TURN_USERNAME', credential:'YOUR_TURN_CREDENTIAL' }
+];
+let activeCall = null;        // { callId, type:'video'|'voice', isGroup } while ringing-out or on an active call
+let callStatus = 'idle';      // 'idle' | 'ringing-out' | 'active'
+let incomingCall = null;      // { callId, type, callerUid, callerName, callerPhoto, isGroup } while an invite banner is showing
+let localStream = null;
+let peerConnections = {};     // otherUid -> RTCPeerConnection
+let remoteStreams = {};       // otherUid -> MediaStream
+let callParticipantsMeta = {};// uid -> {name,photoUrl} for everyone currently in the call (for tile labels)
+let callMuted = false;
+let callCamOff = false;
+
+/* ---------------- RINGTONE ----------------
+ * Synthesized in-browser with the Web Audio API (no audio files to host).
+ * Loops a phone-style ring cadence until stopRingtone() is called from
+ * accept/decline/cancel or the invite disappearing on its own.
+ */
+const RINGTONES = [
+  { id:'classic', name:'Classic Ring', tones:[480,620] },
+  { id:'chime',   name:'Gentle Chime', tones:[660,880,990] },
+  { id:'digital', name:'Digital Pulse', tones:[880] },
+  { id:'marimba', name:'Marimba', tones:[523,659,784] },
+];
+let ringtoneCtx = null;
+let ringtoneLoopTimer = null;
+
+function playRingtoneBurst(tones, durationMs){
+  try{
+    if(!ringtoneCtx) ringtoneCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(ringtoneCtx.state==='suspended') ringtoneCtx.resume().catch(()=>{});
+    const now = ringtoneCtx.currentTime;
+    tones.forEach((freq,i)=>{
+      const osc = ringtoneCtx.createOscillator();
+      const gain = ringtoneCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.18, now+0.03);
+      gain.gain.setValueAtTime(0.18, now + durationMs/1000 - 0.05);
+      gain.gain.linearRampToValueAtTime(0, now + durationMs/1000);
+      osc.connect(gain).connect(ringtoneCtx.destination);
+      osc.start(now + i*0.001);
+      osc.stop(now + durationMs/1000 + 0.02);
+    });
+  }catch(err){ console.error('Ringtone playback failed:', err); }
+}
+
+// Loops "ring — ring — pause" like a real phone, using whichever ringtone the
+// person picked in Settings (falls back to Classic).
+function startRingtone(ringtoneId){
+  stopRingtone();
+  const tone = RINGTONES.find(r=>r.id===ringtoneId) || RINGTONES[0];
+  const cycle = ()=>{
+    playRingtoneBurst(tone.tones, 700);
+    setTimeout(()=>playRingtoneBurst(tone.tones, 700), 900);
+  };
+  cycle();
+  ringtoneLoopTimer = setInterval(cycle, 3200);
+}
+function stopRingtone(){
+  if(ringtoneLoopTimer){ clearInterval(ringtoneLoopTimer); ringtoneLoopTimer=null; }
+}
+// Used by the Settings screen so people can hear a ringtone before picking it.
+function previewRingtone(ringtoneId){
+  startRingtone(ringtoneId);
+  setTimeout(stopRingtone, 3400);
+}
+let callPollTimer = null;
+let incomingCallPollTimer = null;
+let handledCallCandidateIds = {}; // dedupe so the same ICE candidate isn't applied twice across polls
+let showCallPicker = false;   // "start a call" contact-picker modal (for group calls from Messages)
+let callPickerSelected = {};  // uid -> true, selections inside that picker
+let callPickerQuery = '';
+
+function pairKey(a,b){ return [a,b].sort().join('__'); }
+
+async function joinCallMedia(type){
+  const constraints = type==='video' ? { video:{facingMode:'user'}, audio:true } : { video:false, audio:true };
+  localStream = await navigator.mediaDevices.getUserMedia(constraints);
+}
+
+function createPeerConnection(callId, otherUid){
+  const pc = new RTCPeerConnection({ iceServers:ICE_SERVERS });
+  peerConnections[otherUid] = pc;
+  if(localStream) localStream.getTracks().forEach(t=>pc.addTrack(t, localStream));
+  const remote = new MediaStream();
+  remoteStreams[otherUid] = remote;
+  pc.ontrack = (e)=>{
+    e.streams[0].getTracks().forEach(t=>{ if(!remote.getTracks().includes(t)) remote.addTrack(t); });
+    renderCallUI();
+  };
+  pc.onicecandidate = (e)=>{
+    if(e.candidate){
+      fbPost(`calls/${callId}/signals/${pairKey(ME.uid,otherUid)}/candidates/${ME.uid}`, e.candidate.toJSON())
+        .catch(err=>console.error('Could not send ICE candidate:', err));
+    }
+  };
+  return pc;
+}
+
+async function createPeerAndOffer(callId, otherUid){
+  const pc = createPeerConnection(callId, otherUid);
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  await fbPut(`calls/${callId}/signals/${pairKey(ME.uid,otherUid)}/offer`, { type:offer.type, sdp:offer.sdp });
+}
+
+// uids: everyone to invite, NOT including yourself.
+async function startCall(uids, type){
+  if(!uids || uids.length===0) return;
+  if(callStatus!=='idle'){ alert('You are already on a call.'); return; }
+  const callId = 'c'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
+  try{
+    await joinCallMedia(type);
+  }catch(err){
+    console.error('Could not access camera/microphone:', err);
+    alert('Could not access your camera/microphone. Check your browser permissions and try again.');
+    return;
+  }
+  try{
+    const meta = { name:ME.name, photoUrl:ME.photoUrl||null };
+    callParticipantsMeta = { [ME.uid]:meta };
+    uids.forEach(uid=>{
+      const u = allUsers.find(x=>x.uid===uid);
+      callParticipantsMeta[uid] = { name:u?u.name:'User', photoUrl:u?(u.photoUrl||null):null };
+    });
+    await fbPut(`calls/${callId}/meta`, {
+      type, callerUid:ME.uid, callerName:ME.name, callerPhoto:ME.photoUrl||null,
+      isGroup:uids.length>1, status:'ringing', createdAt:Date.now()
+    });
+    await fbPut(`calls/${callId}/invited`, Object.fromEntries(uids.map(u=>[u,true])));
+    await fbPut(`calls/${callId}/participants/${ME.uid}`, meta);
+    await Promise.all(uids.map(uid=>fbPut(`callInvites/${uid}/${callId}`, {
+      type, callerUid:ME.uid, callerName:ME.name, callerPhoto:ME.photoUrl||null,
+      isGroup:uids.length>1, createdAt:Date.now()
+    })));
+    uids.forEach(uid=>sendNotification(uid, {
+      type:'call', text:`${ME.name} started a ${type==='video'?'video':'voice'} call`, callId
+    }));
+    activeCall = { callId, type, isGroup:uids.length>1 };
+    callStatus = 'ringing-out';
+    handledCallCandidateIds = {};
+    startCallSignalPolling();
+    renderCallUI();
+  }catch(err){
+    console.error('Could not start call:', err);
+    alert('Could not start the call: '+(err && err.message ? err.message : 'unknown error')+'\n\nIf this keeps happening, your Firebase Realtime Database rules likely need to allow read/write on the "calls" and "callInvites" paths.');
+    endCall(false);
+  }
+}
+
+async function acceptIncomingCall(){
+  if(!incomingCall) return;
+  const { callId, type, callerUid, callerName, callerPhoto, isGroup } = incomingCall;
+  stopRingtone();
+  try{
+    await joinCallMedia(type);
+  }catch(err){
+    console.error('Could not access camera/microphone:', err);
+    alert('Could not access your camera/microphone. Check your browser permissions and try again.');
+    return;
+  }
+  activeCall = { callId, type, isGroup };
+  callParticipantsMeta = { [ME.uid]:{name:ME.name,photoUrl:ME.photoUrl||null}, [callerUid]:{name:callerName,photoUrl:callerPhoto||null} };
+  callStatus = 'active';
+  incomingCall = null;
+  handledCallCandidateIds = {};
+  try{ await fbDelete(`callInvites/${ME.uid}/${callId}`); }catch(err){ console.error(err); }
+  try{ await fbPut(`calls/${callId}/participants/${ME.uid}`, { name:ME.name, photoUrl:ME.photoUrl||null }); }
+  catch(err){ console.error('Could not join call:', err); }
+  startCallSignalPolling();
+  renderCallUI();
+}
+
+async function declineIncomingCall(){
+  if(!incomingCall) return;
+  const { callId } = incomingCall;
+  stopRingtone();
+  try{ await fbDelete(`callInvites/${ME.uid}/${callId}`); }catch(err){ console.error(err); }
+  try{ await fbPut(`calls/${callId}/declines/${ME.uid}`, true); }catch(err){ console.error(err); }
+  incomingCall = null;
+  renderCallUI();
+}
+
+function startCallSignalPolling(){
+  stopCallSignalPolling();
+  callPollTimer = setInterval(pollCallSignals, 2000);
+  pollCallSignals();
+}
+function stopCallSignalPolling(){
+  if(callPollTimer){ clearInterval(callPollTimer); callPollTimer=null; }
+}
+
+async function pollCallSignals(){
+  if(!activeCall) return;
+  const callId = activeCall.callId;
+  try{
+    const participants = await fbGet(`calls/${callId}/participants`) || {};
+    const otherUids = Object.keys(participants).filter(u=>u!==ME.uid);
+    if(callStatus==='ringing-out' && otherUids.length>0) callStatus='active';
+
+    // Someone left (or the call room shrank) — drop their connection/tile.
+    Object.keys(peerConnections).forEach(uid=>{
+      if(!otherUids.includes(uid)){
+        try{ peerConnections[uid].close(); }catch(err){}
+        delete peerConnections[uid]; delete remoteStreams[uid];
+        if(uid!==ME.uid) delete callParticipantsMeta[uid];
+      }
+    });
+
+    if(otherUids.length===0 && callStatus==='active' && !activeCall.isGroup){
+      endCall(true); // the other person on a 1-1 call left
+      return;
+    }
+
+    // Handle every other participant concurrently rather than one at a time —
+    // on a group call, waiting on each person's signal fetch/answer/candidates
+    // in series before starting the next person's was adding a full extra
+    // round trip of latency per participant, every 2-second poll.
+    await Promise.all(otherUids.map(async uid=>{
+      callParticipantsMeta[uid] = participants[uid];
+      const key = pairKey(ME.uid, uid);
+      const sig = await fbGet(`calls/${callId}/signals/${key}`) || {};
+      const iAmOfferer = ME.uid < uid;
+
+      if(!peerConnections[uid]){
+        if(iAmOfferer){
+          if(!sig.offer) await createPeerAndOffer(callId, uid);
+        }else if(sig.offer){
+          const pc = createPeerConnection(callId, uid);
+          await pc.setRemoteDescription(new RTCSessionDescription(sig.offer));
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          await fbPut(`calls/${callId}/signals/${key}/answer`, { type:answer.type, sdp:answer.sdp });
+        }
+        return;
+      }
+
+      const pc = peerConnections[uid];
+      if(iAmOfferer && sig.answer && pc.signalingState==='have-local-offer'){
+        await pc.setRemoteDescription(new RTCSessionDescription(sig.answer));
+      }
+      const theirCandidates = (sig.candidates && sig.candidates[uid]) || {};
+      const newCandidates = Object.entries(theirCandidates).filter(([cid])=>!handledCallCandidateIds[key+':'+cid]);
+      await Promise.all(newCandidates.map(async ([cid, cand])=>{
+        handledCallCandidateIds[key+':'+cid] = true;
+        try{ await pc.addIceCandidate(new RTCIceCandidate(cand)); }
+        catch(err){ console.error('Could not add ICE candidate:', err); }
+      }));
+    }));
+    renderCallUI();
+  }catch(err){ console.error('Call signal poll failed:', err); }
+}
+
+// remoteInitiated: true when we're reacting to the other side already having
+// left (so there's no need to also clear our own participants entry — it's
+// fine to, but the room may already be gone). false for a manual hang-up/cancel.
+async function endCall(remoteInitiated){
+  const call = activeCall;
+  stopCallSignalPolling();
+  Object.values(peerConnections).forEach(pc=>{ try{ pc.close(); }catch(err){} });
+  peerConnections = {}; remoteStreams = {}; callParticipantsMeta = {};
+  if(localStream){ localStream.getTracks().forEach(t=>t.stop()); localStream=null; }
+  callMuted=false; callCamOff=false; callStatus='idle'; activeCall=null;
+  if(call && !remoteInitiated){
+    try{ await fbDelete(`calls/${call.callId}/participants/${ME.uid}`); }catch(err){ console.error(err); }
+  }
+  renderCallUI();
+}
+
+// Hanging up while nobody has joined yet: also clear the ringing invites so
+// the other side's phone stops showing "incoming call" for a call that's over.
+async function cancelOutgoingCall(){
+  if(!activeCall){ return; }
+  const { callId } = activeCall;
+  try{
+    const invited = await fbGet(`calls/${callId}/invited`) || {};
+    await Promise.all(Object.keys(invited).map(uid=>fbDelete(`callInvites/${uid}/${callId}`).catch(()=>{})));
+  }catch(err){ console.error(err); }
+  await endCall(false);
+}
+
+function toggleCallMute(){
+  callMuted = !callMuted;
+  if(localStream) localStream.getAudioTracks().forEach(t=>{ t.enabled = !callMuted; });
+  renderCallUI();
+}
+function toggleCallCam(){
+  callCamOff = !callCamOff;
+  if(localStream) localStream.getVideoTracks().forEach(t=>{ t.enabled = !callCamOff; });
+  renderCallUI();
+}
+
+function startIncomingCallPolling(){
+  if(incomingCallPollTimer) return;
+  // Faster than the general 4s cadence used to feel — a call that's over in
+  // 3-4 rings shouldn't spend half of that not yet showing the banner.
+  incomingCallPollTimer = setInterval(pollIncomingCalls, 2000);
+  pollIncomingCalls();
+}
+function stopIncomingCallPolling(){
+  if(incomingCallPollTimer){ clearInterval(incomingCallPollTimer); incomingCallPollTimer=null; }
+  stopRingtone();
+}
+async function pollIncomingCalls(){
+  if(!ME) return;
+  if(callStatus!=='idle') return; // already on/starting a call — don't show a second incoming banner
+  try{
+    const invites = await fbGet(`callInvites/${ME.uid}`) || {};
+    const ids = Object.keys(invites);
+    if(ids.length===0){
+      if(incomingCall){ incomingCall=null; stopRingtone(); renderCallUI(); }
+      return;
+    }
+    const callId = ids[0];
+    const inv = invites[callId];
+    if(!incomingCall || incomingCall.callId!==callId){
+      incomingCall = { callId, type:inv.type, callerUid:inv.callerUid, callerName:inv.callerName, callerPhoto:inv.callerPhoto||null, isGroup:!!inv.isGroup };
+      startRingtone(ME.ringtone);
+      showDeviceNotification(
+        `Incoming ${inv.type==='video'?'video':'voice'} call`,
+        inv.callerName ? `${inv.callerName} is calling` : 'Someone is calling',
+        'call-'+callId
+      );
+      renderCallUI();
+    }
+  }catch(err){ console.error('Could not check for incoming calls:', err); }
+}
+
+// Rebuilds ONLY #callRoot — never touched by the main render(), so an active
+// call's <video> elements survive the app's normal background-sync re-renders.
+function renderCallUI(){
+  const root = document.getElementById('callRoot');
+  if(!root) return;
+  if(incomingCall && callStatus==='idle'){
+    root.innerHTML = incomingCallBanner();
+    bindIncomingCallBanner();
+    return;
+  }
+  if(!activeCall){ root.innerHTML=''; return; }
+  root.innerHTML = callOverlayHTML();
+  bindCallOverlay();
+  const localEl = document.getElementById('callLocalVideo');
+  if(localEl && localStream) localEl.srcObject = localStream;
+  Object.entries(remoteStreams).forEach(([uid,stream])=>{
+    const el = document.getElementById('callRemote_'+uid);
+    if(el) el.srcObject = stream;
+  });
+}
+
+function incomingCallBanner(){
+  const c = incomingCall;
+  return `<div class="incoming-call-banner">
+    <div class="incoming-call-card">
+      ${avatarHTML(c.callerName||'User', 84, c.callerPhoto)}
+      <h3>${escapeHTML(c.callerName||'Someone')}</h3>
+      <p>Incoming ${c.type==='video'?'video':'voice'} call${c.isGroup?' · group call':''}</p>
+      <div class="incoming-call-actions">
+        <button class="call-decline" id="declineCallBtn" title="Decline">${icon.end}</button>
+        <button class="call-accept" id="acceptCallBtn" title="Accept">${c.type==='video'?icon.videoCam:icon.phone}</button>
+      </div>
+    </div>
+  </div>`;
+}
+function bindIncomingCallBanner(){
+  const a = document.getElementById('acceptCallBtn');
+  const d = document.getElementById('declineCallBtn');
+  if(a) a.onclick = acceptIncomingCall;
+  if(d) d.onclick = declineIncomingCall;
+}
+
+function callOverlayHTML(){
+  const others = Object.keys(callParticipantsMeta).filter(u=>u!==ME.uid);
+  const statusLabel = callStatus==='ringing-out' ? 'Calling…' : (others.length===0 ? 'Waiting for others to join…' : 'On call');
+  const title = others.length===0 ? 'Calling…' : others.map(u=>callParticipantsMeta[u]?.name||'User').join(', ');
+  const isVideo = activeCall.type==='video';
+  return `<div class="call-overlay">
+    <div class="call-overlay-head">
+      <div class="title">${escapeHTML(title)}</div>
+      <div class="status">${statusLabel} · ${isVideo?'Video call':'Voice call'}</div>
+    </div>
+    <div class="call-grid">
+      <div class="call-tile local">
+        ${isVideo ? `<video id="callLocalVideo" autoplay muted playsinline class="${callCamOff?'voice-hidden':''}"></video>` : ''}
+        ${(!isVideo || callCamOff) ? avatarHTML(ME.name,64,ME.photoUrl) : ''}
+        <span class="tile-name">You${callMuted?' · muted':''}</span>
+      </div>
+      ${others.map(uid=>{
+        const meta = callParticipantsMeta[uid]||{name:'User',photoUrl:null};
+        return `<div class="call-tile">
+          ${isVideo ? `<video id="callRemote_${uid}" autoplay playsinline></video>` : ''}
+          ${!isVideo ? avatarHTML(meta.name,64,meta.photoUrl) : ''}
+          <span class="tile-name">${escapeHTML(meta.name)}</span>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="call-controls">
+      <button id="callMuteBtn" class="${callMuted?'active-off':''}" title="${callMuted?'Unmute':'Mute'}">${callMuted?icon.micOff:icon.unmute}</button>
+      ${isVideo ? `<button id="callCamBtn" class="${callCamOff?'active-off':''}" title="${callCamOff?'Turn camera on':'Turn camera off'}">${icon.videoCam}</button>` : ''}
+      <button id="callEndBtn" class="end-call" title="End call">${icon.end}</button>
+    </div>
+  </div>`;
+}
+function bindCallOverlay(){
+  const mute = document.getElementById('callMuteBtn');
+  const cam = document.getElementById('callCamBtn');
+  const end = document.getElementById('callEndBtn');
+  if(mute) mute.onclick = toggleCallMute;
+  if(cam) cam.onclick = toggleCallCam;
+  if(end) end.onclick = ()=>{ callStatus==='ringing-out' ? cancelOutgoingCall() : endCall(false); };
+}
+
+/* ---- "Start a call" contact picker (used from the Messages list for group calls) ---- */
+function callPickerModal(){
+  const q = callPickerQuery.trim().toLowerCase();
+  const list = allUsers.filter(u=>!q || u.name.toLowerCase().includes(q) || (u.handle||'').toLowerCase().includes(q));
+  const selectedCount = Object.keys(callPickerSelected).length;
+  return `
+  <div class="modal-back" id="callPickerBack">
+    <div class="modal">
+      <h3>Start a call</h3>
+      <input type="text" id="callPickerSearch" placeholder="Search people..." value="${escapeHTML(callPickerQuery)}" style="margin-bottom:10px;">
+      <div style="max-height:280px;overflow:auto;display:flex;flex-direction:column;gap:2px;">
+        ${list.length===0 ? `<p style="color:var(--ink-soft);font-size:13.5px;">No one found.</p>` : list.map(u=>`
+          <label class="suggest-row" style="cursor:pointer;padding:8px 2px;">
+            <input type="checkbox" data-call-pick="${u.uid}" ${callPickerSelected[u.uid]?'checked':''} style="width:18px;height:18px;flex:none;">
+            ${avatarHTML(u.name,34,u.photoUrl)}
+            <div class="who"><div class="n">${escapeHTML(u.name)}</div><div class="h">${escapeHTML(u.handle)}</div></div>
+          </label>`).join('')}
+      </div>
+      <div class="modal-actions" style="flex-wrap:wrap;">
+        <button class="btn-ghost" id="cancelCallPicker">Cancel</button>
+        <button class="btn-solid" id="startVoiceCallPicker" ${selectedCount===0?'disabled':''} style="display:inline-flex;align-items:center;gap:6px;">${icon.phone} Voice</button>
+        <button class="btn-solid" id="startVideoCallPicker" ${selectedCount===0?'disabled':''} style="display:inline-flex;align-items:center;gap:6px;">${icon.videoCam} Video</button>
+      </div>
+    </div>
+  </div>`;
+}
+function bindCallPickerModal(){
+  const search = document.getElementById('callPickerSearch');
+  if(search){
+    search.focus();
+    const pos = search.value.length; search.setSelectionRange(pos,pos);
+    search.oninput = ()=>{ callPickerQuery = search.value; render(); };
+  }
+  document.querySelectorAll('[data-call-pick]').forEach(cb=>cb.onchange=()=>{
+    const uid = cb.dataset.callPick;
+    if(cb.checked) callPickerSelected[uid]=true; else delete callPickerSelected[uid];
+    render();
+  });
+  const cancel = document.getElementById('cancelCallPicker');
+  if(cancel) cancel.onclick = ()=>{ showCallPicker=false; callPickerSelected={}; callPickerQuery=''; render(); };
+  const back = document.getElementById('callPickerBack');
+  if(back) back.onclick = (e)=>{ if(e.target.id==='callPickerBack'){ showCallPicker=false; callPickerSelected={}; callPickerQuery=''; render(); } };
+  const startVoice = document.getElementById('startVoiceCallPicker');
+  const startVideo = document.getElementById('startVideoCallPicker');
+  const launch = (type)=>{
+    const uids = Object.keys(callPickerSelected);
+    showCallPicker=false; callPickerSelected={}; callPickerQuery='';
+    render();
+    startCall(uids, type);
+  };
+  if(startVoice) startVoice.onclick = ()=>launch('voice');
+  if(startVideo) startVideo.onclick = ()=>launch('video');
+}
+
+async function openCreatorProfile(uid){
+  if(!uid || uid===ME.uid){
+    view='profile';
+    profileTab='posts';
+    render();
+    window.scrollTo(0,0);
+    return;
+  }
+
+  let found = allUsers.find(u=>u.uid===uid);
+
+  // If this account isn't in our locally cached allUsers yet (e.g. they
+  // signed up after our last directory sync, or we're opening them from a
+  // screen — like a freshly-followed row — before a full resync ran), fetch
+  // their real profile directly instead of falling back to a generic
+  // "User" placeholder with no name/photo.
+  if(!found){
+    // Show something immediately so the tap feels responsive, then swap in
+    // the real data once it arrives.
+    viewingCreator = {
+      uid, name:'User', handle:'', photoUrl:null,
+      following:!!(ME.followingIds && ME.followingIds[uid]),
+      followers:followerCounts[uid]||0, followingCount:0
+    };
+    view='creatorProfile';
+    render();
+    window.scrollTo(0,0);
+
+    try{
+      const fresh = await fbGet(`users/${uid}`);
+      if(fresh){
+        found = {
+          uid,
+          name: fresh.name || 'User',
+          handle: fresh.handle || '',
+          photoUrl: fresh.photoUrl || null,
+          following: !!(ME.followingIds && ME.followingIds[uid]),
+          followingIds: fresh.followingIds || {},
+          followers: followerCounts[uid] || 0,
+          followingCount: Object.keys(fresh.followingIds || {}).length
+        };
+        allUsers.push(found); // cache it so the next tap is instant
+      }
+    }catch(err){ console.error('Could not load profile for', uid, err); }
+
+    if(!found || view!=='creatorProfile') return; // user navigated away meanwhile
+  }
+
+  viewingCreator = found
+    ? {...found}
+    : {
+        uid,
+        name:'User',
+        handle:'',
+        photoUrl:null,
+        following:!!ME.followingIds[uid],
+        followers:followerCounts[uid]||0,
+        followingCount:0
+      };
+
+  // Use the latest locally loaded follower tally immediately.
+  viewingCreator.followers = followerCounts[uid] || viewingCreator.followers || 0;
+  view='creatorProfile';
+  render();
+  window.scrollTo(0,0);
+}
+
+/* ---------------- RENDER ---------------- */
+function render(){
+  document.getElementById('app').innerHTML = sidebar() + mainCol() + rightPanel();
+  document.getElementById('mobileNav').innerHTML = mobileNav();
+  document.getElementById('modalRoot').innerHTML = showEditModal ? editModal()
+    : (showSettingsModal ? settingsModal()
+    : (showUploadShortModal ? uploadShortModal()
+    : (showStoryViewer ? storyViewerModal()
+    : (showShortComments ? shortCommentsModal()
+    : (showCallPicker ? callPickerModal() : '')))));
+  if(showShortComments) bindShortCommentsModal();
+  if(showCallPicker) bindCallPickerModal();
+  if(showSettingsModal) bindSettingsModal();
+  bind();
+}
+
+function navItems(){
+  return [
+    ['home','Home','home'],
+    ['shorts','Shorts','play'],
+    ['explore','Explore','explore'],
+    ['notifications','Notifications','bell'],
+    ['messages','Messages','mail'],
+    ['profile','Profile','user'],
+  ];
+}
+
+function sidebar(){
+  const unread = notifications.filter(n=>!n.read).length;
+  return `
+  <aside class="sidebar">
+    <div class="logo brand">Va<em>m</em>shi</div>
+    <ul class="navlist">
+      ${navItems().map(([id,label,ic])=>`
+        <li><button data-nav="${id}" class="${view===id?'active':''}">${icon[ic]}${id==='notifications'&&unread>0?'<span class="nav-badge"></span>':''}<span class="lbl">${label}</span></button></li>
+      `).join('')}
+    </ul>
+    <button class="compose-btn" id="focusComposer">New post</button>
+    <div class="sidebar-foot">
+      <button class="theme-toggle" id="notifPermBtn" style="margin-bottom:8px;">${icon.bell}<span class="lbl">${notifButtonLabel()}</span></button>
+      <button class="theme-toggle" id="themeToggle">${document.documentElement.classList.contains('dark')?icon.sun:icon.moon}<span class="lbl">${document.documentElement.classList.contains('dark')?'Light mode':'Dark mode'}</span></button>
+    </div>
+  </aside>`;
+}
+
+function mobileNav(){
+  const unread = notifications.filter(n=>!n.read).length;
+  return navItems().map(([id,label,ic])=>`<button data-nav="${id}" class="${view===id?'active':''}" aria-label="${label}">${icon[ic]}${id==='notifications'&&unread>0?'<span class="nav-badge"></span>':''}</button>`).join('');
+}
+
+function mainCol(){
+  let body = '';
+  if(view==='shorts') body = shortsView() + `<button class="short-fab" id="openUploadShort" title="Upload a short">${icon.plus}</button>`;
+  else if(view==='home') body = storiesBar() + composer() + feed(posts);
+  else if(view==='profile') body = profileHeader() + profileGrid();
+  else if(view==='creatorProfile') body = creatorProfileView();
+  else if(view==='explore') body = exploreView();
+  else if(view==='notifications') body = notifsView();
+  else if(view==='messages') body = messagesView();
+  else if(view==='conversation') body = conversationView();
+
+  const noTopbar = view==='shorts' || view==='conversation';
+  return `<main class="main">
+    ${noTopbar ? '' : `<div class="topbar">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div><h1 class="brand">${topTitle()}</h1><p>${topSub()}</p></div>
+        <span style="font-size:12px;color:var(--ink-soft);white-space:nowrap;">${syncLabel()}</span>
+      </div>
+    </div>`}
+    ${body}
+  </main>`;
+}
+
+function topTitle(){
+  if(view==='creatorProfile') return viewingCreator ? viewingCreator.name : 'Profile';
+  return {shorts:'Shorts', home:'Home', profile:'Vamshi', explore:'Explore', notifications:'Notifications', messages:'Messages'}[view];
+}
+function topSub(){
+  if(view==='creatorProfile') return viewingCreator ? viewingCreator.handle : '';
+  return {shorts:'', home:'Your feed', profile:ME.handle, explore:"What's happening", notifications:'Recent activity', messages:'Conversations'}[view];
+}
+
+function storiesBar(){
+  const mine = myActiveStory();
+  const others = stories.filter(s=>s.authorId!==ME.uid);
+  return `<div class="stories">
+      <div class="story you">
+        <div class="story-ring ${mine?'':'seen'}" style="position:relative;" id="myStoryRing">
+          ${avatarHTML(ME.name,55,ME.photoUrl)}
+          <span class="story-plus" id="addStoryBtn" title="Add to your story">${icon.plus}</span>
+        </div>
+        <span class="sname">Your story</span>
+      </div>
+      ${others.map(s=>`
+      <div class="story" data-view-story="${s.id}">
+        <div class="story-ring" style="position:relative;">
+          ${avatarHTML(s.name,55,s.photoUrl)}
+        </div>
+        <span class="sname">${s.name.split(' ')[0]}</span>
+      </div>`).join('')}
+  </div>`;
+}
+
+function storyViewerModal(){
+  if(!showStoryViewer) return '';
+  const s = showStoryViewer;
+  return `<div class="modal-back" id="storyModalBack" style="background:rgba(0,0,0,.85);">
+    <div style="max-width:380px;width:100%;">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px;color:#fff;">
+        ${avatarHTML(s.name,32,s.photoUrl)}<span style="font-weight:600;">${s.handle}</span>
+        <button id="closeStoryViewer" style="margin-left:auto;background:none;border:none;color:#fff;">${icon.close}</button>
+      </div>
+      ${s.mediaType==='video'
+        ? `<video src="${s.mediaUrl}" autoplay controls style="width:100%;max-height:75vh;border-radius:8px;background:#000;"></video>`
+        : `<img src="${s.mediaUrl}" style="width:100%;max-height:75vh;object-fit:contain;border-radius:8px;background:#000;">`}
+    </div>
+  </div>`;
+}
+
+function shortsView(){
+  if(shorts.length===0){
+    return `<div class="shorts-wrap" id="shortsWrap" style="display:flex;align-items:center;justify-content:center;">
+      <div class="empty" style="color:#fff;">
+        <span class="brand" style="color:#fff;">No shorts yet</span>
+        Be the first to upload one.
+      </div>
+    </div>`;
+  }
+  return `<div class="shorts-wrap" id="shortsWrap">
+    ${shorts.map((s,i)=>{
+      const isMe = s.authorId===ME.uid;
+      const isFollowing = !isMe && !!ME.followingIds[s.authorId];
+      return `
+      <div class="short" data-short="${s.id}">
+        <video src="${s.src}" ${i===0?'autoplay':''} ${shortsSoundOn?'':'muted'} loop playsinline preload="auto" data-video="${s.id}"></video>
+        <button class="short-mute" data-mute="${s.id}">${icon.mute}</button>
+        <div class="short-overlay">
+          <div class="name" style="cursor:pointer;">
+            <span data-open-creator-short="${s.authorId||''}" style="display:flex;align-items:center;gap:8px;">${avatarHTML(s.author,26,s.photoUrl)}${s.handle}</span>
+            ${s.viral ? `<span style="color:#FFD166;font-weight:700;">🔥 Trending</span>` : ''}
+            ${!isMe && s.authorId ? `<button class="follow-btn ${isFollowing?'following':''}" data-follow-uid="${s.authorId}" style="border-color:#fff;color:#fff;padding:3px 11px;font-size:11px;">${isFollowing?'Following':'Follow'}</button>` : ''}
+          </div>
+          <div class="cap">${escapeHTML(s.caption)}</div>
+        </div>
+        <div class="short-rail">
+          <button class="${s.liked?'liked':''}" data-short-like="${s.id}">${icon.heart}<span>${s.likes}</span></button>
+          <button data-short-comment="${s.id}">${icon.comment}<span>${s.comments.length}</span></button>
+          <button data-short-share="${s.id}">${icon.share}<span>Share</span></button>
+          ${s.downloadable ? `<button data-short-download="${s.id}">${icon.download}<span>Save</span></button>` : ''}
+          <button data-short-report="${s.id}">🚩<span>Report</span></button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+// Crowd-reporting moderation: this app can't automatically detect "inappropriate"
+// video content (that needs a real AI moderation service with its own API keys,
+// which this file doesn't have configured). What it CAN do is let people flag a
+// video; once enough people flag the same video it's removed automatically, and
+// the uploader's account picks up a strike. Two strikes bans the account outright.
+// Removes a Short and its auto-crossposted Post twin from BOTH local state and
+// Firebase, so it stays gone for every device instead of reappearing on the
+// next sync. Used by both the report-threshold auto-removal and the
+// "delete my own Short" button on the profile.
+async function deleteShortEverywhere(shortId){
+  const linkedPost = posts.find(p=>p.shortId===shortId);
+  shorts = shorts.filter(sh=>sh.id!==shortId);
+  posts = posts.filter(p=>p.shortId!==shortId);
+  try{ await fetch(fbPath('shorts/'+shortId) + await authQuery(), { method:'DELETE' }); }
+  catch(err){ console.error('Could not delete short from Firebase:', err); }
+  if(linkedPost && !String(linkedPost.id).startsWith('local-')){
+    try{ await fetch(fbPath('posts/'+linkedPost.id) + await authQuery(), { method:'DELETE' }); }
+    catch(err){ console.error('Could not delete crossposted post from Firebase:', err); }
+  }
+}
+
+// Lets a creator remove their own upload — pulls it (and its Posts-feed
+// crosspost) off every device, the same as the auto-moderation path does.
+async function deleteMyShort(shortId){
+  if(!confirm("Delete this Short? It'll also be removed from your Posts. This can't be undone.")) return;
+  await deleteShortEverywhere(shortId);
+  render();
+}
+
+async function reportShort(s){
+  const newCount = (s.reports||0) + 1;
+  s.reports = newCount;
+  try{ await fbPatch('shorts/'+s.id, { reports:newCount }); }catch(err){ console.error(err); }
+
+  if(newCount >= REPORT_THRESHOLD){
+    await deleteShortEverywhere(s.id);
+
+    if(s.authorId){
+      try{
+        const targetProfile = await fbGet(`users/${s.authorId}`) || {};
+        const strikes = (targetProfile.strikes||0) + 1;
+        const banned = strikes >= STRIKE_BAN_THRESHOLD;
+        await fbPatch(`users/${s.authorId}`, { strikes, banned });
+      }catch(err){ console.error('Could not update uploader strikes:', err); }
+    }
+    alert('Thanks — this video was removed after multiple reports.');
+  }else{
+    alert('Thanks for the report. Our team reviews flagged videos.');
+  }
+  render();
+}
+
+// Toggles a short's like, in place, without a full re-render (so the playing
+// video isn't interrupted). Persists via a per-user likedBy key rather than
+// patching a shared counter directly — same reasoning as followingIds below:
+// a write to your own key always passes, a write to someone else's field
+// often doesn't.
+async function setShortLiked(id, liked){
+  const s = shorts.find(sh=>sh.id===id);
+  if(!s || !!s.liked===!!liked) return;
+  s.liked = liked;
+  s.likes += liked ? 1 : -1;
+  const btn = document.querySelector(`[data-short-like="${id}"]`);
+  if(btn){
+    btn.classList.toggle('liked', !!liked);
+    btn.querySelector('span').textContent = s.likes;
+  }
+  try{
+    if(liked) await fbPatch(`shorts/${id}/likedBy`, { [ME.uid]: true });
+    else await fbDelete(`shorts/${id}/likedBy/${ME.uid}`);
+    syncStatus='online';
+    if(liked && s.authorId) sendNotification(s.authorId, { type:'like_short', text:`${ME.name} liked your Short`, targetId:id });
+  }catch(err){ console.error('Could not sync short like:', err); syncStatus='offline'; }
+}
+
+function spawnHeartBurst(shortEl){
+  const burst = document.createElement('div');
+  burst.className = 'short-heart-burst';
+  burst.innerHTML = icon.heart;
+  shortEl.appendChild(burst);
+  setTimeout(()=>burst.remove(), 750);
+}
+
+// Shared by the mute button and the swipe gesture below, so both stay in sync.
+// Sound preference is global (like every other short-form video app): toggling
+// it on one Short applies to whichever Short is in view next, instead of
+// resetting to muted the moment a new <video> element is created.
+function toggleShortSound(shortEl){
+  if(!shortEl) return;
+  const vid = shortEl.querySelector('video[data-video]');
+  if(!vid) return;
+  shortsSoundOn = vid.muted; // vid.muted is about to flip, so this is the new "on" state
+  vid.muted = !vid.muted;
+  const btn = shortEl.querySelector('[data-mute]');
+  if(btn) btn.innerHTML = vid.muted ? icon.mute : icon.unmute;
+  spawnSoundFlash(shortEl, vid.muted);
+}
+
+function spawnSoundFlash(shortEl, muted){
+  const flash = document.createElement('div');
+  flash.className = 'short-sound-flash';
+  flash.innerHTML = muted ? icon.mute : icon.unmute;
+  shortEl.appendChild(flash);
+  setTimeout(()=>flash.remove(), 600);
+}
+
+/* ---------------- SHORTS COMMENTS ---------------- */
+let showShortComments = null; // id of the Short whose comments sheet is open, or null
+
+function renderShortCommentsList(comments){
+  if(!comments.length) return `<p style="color:var(--ink-soft);font-size:13.5px;">No comments yet — be the first.</p>`;
+  return comments.map(c=>`<div class="comment">${avatarHTML(c.name,30)}<div><span class="name">${c.name}</span>${escapeHTML(c.text)}</div></div>`).join('');
+}
+
+function shortCommentsModal(){
+  const s = shorts.find(sh=>sh.id===showShortComments);
+  const comments = s ? s.comments : [];
+  return `
+  <div class="modal-back" id="shortCommentsBack" style="align-items:flex-end; padding:0;">
+    <div class="short-comments-sheet">
+      <div class="short-comments-head">
+        <h3>Comments</h3>
+        <button class="media-remove" id="closeShortComments" title="Close" style="position:static; background:var(--line); color:var(--ink);">${icon.close}</button>
+      </div>
+      <div class="short-comments-list" id="shortCommentsList">${renderShortCommentsList(comments)}</div>
+      <div class="comment-form">
+        <input type="text" placeholder="Add a comment..." id="shortCommentInput">
+        <button id="shortCommentSubmit">Post</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// Opens/closes the sheet by touching only #modalRoot — a full render() would
+// tear down and remount every Short video mid-scroll (see startBackgroundSync's
+// note on why that view is special-cased), so this stays fully self-contained.
+function openShortComments(shortId){
+  showShortComments = shortId;
+  document.getElementById('modalRoot').innerHTML = shortCommentsModal();
+  bindShortCommentsModal();
+}
+function closeShortComments(){
+  showShortComments = null;
+  document.getElementById('modalRoot').innerHTML = '';
+}
+function bindShortCommentsModal(){
+  const back = document.getElementById('shortCommentsBack');
+  if(back) back.onclick = (e)=>{ if(e.target.id==='shortCommentsBack') closeShortComments(); };
+  const closeBtn = document.getElementById('closeShortComments');
+  if(closeBtn) closeBtn.onclick = closeShortComments;
+  const submitBtn = document.getElementById('shortCommentSubmit');
+  if(submitBtn) submitBtn.onclick = ()=>submitShortComment(showShortComments);
+  const input = document.getElementById('shortCommentInput');
+  if(input){
+    input.focus();
+    input.onkeydown = (e)=>{ if(e.key==='Enter') submitShortComment(showShortComments); };
+  }
+}
+
+// Refreshes just the open sheet's list and the rail's comment count — no
+// full render(), same reasoning as openShortComments above.
+function refreshShortCommentsUI(shortId){
+  const s = shorts.find(sh=>sh.id===shortId);
+  if(!s) return;
+  const countEl = document.querySelector(`[data-short-comment="${shortId}"] span`);
+  if(countEl) countEl.textContent = s.comments.length;
+  const list = document.getElementById('shortCommentsList');
+  if(list) list.innerHTML = renderShortCommentsList(s.comments);
+}
+
+async function submitShortComment(shortId){
+  const input = document.getElementById('shortCommentInput');
+  if(!input) return;
+  const text = input.value.trim();
+  if(!text) return;
+  const s = shorts.find(sh=>sh.id===shortId);
+  if(!s) return;
+  input.value = '';
+  const comment = { name:ME.name, text, createdAt:Date.now() };
+  try{
+    const res = await fbPost('shorts/'+shortId+'/comments', comment);
+    s.comments.push({ ...comment, id:res.name });
+    syncStatus='online';
+    if(s.authorId) sendNotification(s.authorId, { type:'comment_short', text:`${ME.name} commented: "${text.slice(0,60)}"`, targetId:shortId });
+  }catch(err){
+    console.error(err);
+    s.comments.push({ ...comment, id:'local-'+Date.now() });
+    syncStatus='offline';
+  }
+  refreshShortCommentsUI(shortId);
+}
+
+function uploadShortModal(){
+  return `
+  <div class="modal-back" id="shortModalBack">
+    <div class="modal">
+      <h3>Upload a Short</h3>
+      <label>Video <span style="font-weight:400;color:var(--ink-soft);">(max ${Math.round(MAX_SHORT_SECONDS/60)} min, ${MAX_MEDIA_MB}MB)</span></label>
+      <input type="file" id="shortFileInput" accept="video/*" style="display:none">
+      ${pendingShortFile ? `
+        <div class="media-preview" style="max-width:none;">
+          <video src="${pendingShortFile.previewUrl}" muted controls style="max-height:220px;"></video>
+          <button class="media-remove" id="removeShortFile" ${shortUploadPct!==null?'disabled':''}>${icon.close}</button>
+        </div>` : `<button class="modal-change-photo" id="pickShortFile">Choose video</button>`}
+      <label>Caption</label>
+      <textarea id="shortCaption" rows="2" placeholder="Say something about it...">${shortCaptionDraft}</textarea>
+      <div class="dl-toggle-row">
+        <div>
+          <div class="lbl">Allow downloads</div>
+          <div class="sub">Let viewers save this video to their device</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="shortDownloadableToggle" ${shortDownloadableDraft?'checked':''}>
+          <span class="slider"></span>
+        </label>
+      </div>
+      ${shortUploadPct!==null ? `
+        <div class="upload-progress"><div class="upload-progress-bar" style="width:${shortUploadPct}%"></div></div>
+        <div class="upload-label">Uploading… ${shortUploadPct}%</div>` : ''}
+      <div class="modal-actions">
+        <button class="btn-ghost" id="cancelUploadShort" ${shortUploadPct!==null?'disabled':''}>Cancel</button>
+        <button class="btn-solid" id="saveUploadShort" ${(!pendingShortFile || shortUploadPct!==null)?'disabled':''}>Post</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+let profileTab = 'posts'; // 'posts' | 'shorts' | 'following' | 'followers'
+
+function profileGrid(){
+  const tabs = `<div class="profile-tabs">
+    <button class="${profileTab==='posts'?'active':''}" data-profile-tab="posts">Posts</button>
+    <button class="${profileTab==='shorts'?'active':''}" data-profile-tab="shorts">Shorts</button>
+    <button class="${profileTab==='following'?'active':''}" data-profile-tab="following">Following</button>
+    <button class="${profileTab==='followers'?'active':''}" data-profile-tab="followers">Followers</button>
+  </div>`;
+
+  if(profileTab==='shorts'){
+    const mine = shorts.filter(s=>s.authorId===ME.uid).slice().sort((a,b)=>b.createdAt-a.createdAt);
+    if(mine.length===0){
+      return tabs + `<div class="empty"><span class="brand">No Shorts yet</span>Videos you upload will show up here — with a delete option.</div>`;
+    }
+    return tabs + `<div class="post-grid">
+        ${mine.map(s=>`
+          <div class="grid-cell">
+            <video src="${s.src}" muted></video>
+            <span class="grid-play">${icon.play}</span>
+            <button class="media-remove" data-delete-short="${s.id}" title="Delete this Short" style="left:6px;right:auto;">${icon.close}</button>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  if(profileTab==='followers'){
+    const followerList = allUsers.filter(u => !!((u.followingIds || {})[ME.uid]));
+    if(followerList.length===0){
+      return tabs + `<div class="empty"><span class="brand">No followers yet</span>When someone follows you, they will appear here.</div>`;
+    }
+    return tabs + `<div class="panel" style="padding:16px 22px;gap:0;">
+      ${followerList.map(u=>`
+        <div class="suggest-row" data-open-creator="${u.uid}" style="border-bottom:1px solid var(--line);padding-bottom:14px;">
+          ${avatarHTML(u.name,34,u.photoUrl)}
+          <div class="who"><div class="n">${escapeHTML(u.name)}</div><div class="h">${escapeHTML(u.handle)}</div></div>
+          <button class="follow-btn ${u.following?'following':''}" data-follow-uid="${u.uid}">${u.following?'Following':'Follow'}</button>
+        </div>`).join('')}
+    </div>`;
+  }
+
+  if(profileTab==='following'){
+    const followed = allUsers.filter(u=>u.following);
+    if(followed.length===0){
+      return tabs + `<div class="empty"><span class="brand">Not following anyone yet</span>Head to Explore to find people.</div>`;
+    }
+    return tabs + `<div class="panel" style="padding:16px 22px;gap:0;">
+      ${followed.map(u=>`
+        <div class="suggest-row" data-open-creator="${u.uid}" style="border-bottom:1px solid var(--line);padding-bottom:14px;">
+          ${avatarHTML(u.name,34,u.photoUrl)}
+          <div class="who"><div class="n">${u.name}</div><div class="h">${u.handle}</div></div>
+          <button class="follow-btn following" data-follow-uid="${u.uid}">Following</button>
+        </div>`).join('')}
+    </div>`;
+  }
+
+  const mine = posts.filter(p=>p.authorId===ME.uid).slice().sort((a,b)=>b.createdAt-a.createdAt);
+  if(mine.length===0){
+    return tabs + `<div class="empty"><span class="brand">Nothing here yet</span>Posts you share will show up on your profile.</div>`;
+  }
+  return tabs + `<div class="post-grid">
+      ${mine.map(p=>`
+        <div class="grid-cell">
+          ${p.mediaUrl
+            ? (p.mediaType==='video'
+                ? `<video src="${p.mediaUrl}" muted></video><span class="grid-play">${icon.play}</span>`
+                : `<img src="${p.mediaUrl}" loading="lazy">`)
+            : `<div class="grid-text">${escapeHTML(p.text)}</div>`}
+        </div>`).join('')}
+    </div>`;
+}
+
+// Read-only view of someone else's profile — reached by tapping a name/avatar
+// anywhere in the app (Shorts overlay, Explore search, suggestions).
+function creatorProfileView(){
+  if(!viewingCreator) return `<div class="empty"><span class="brand">Profile not found</span></div>`;
+
+  const c = viewingCreator;
+  // followerCounts is rebuilt from Firebase by loadUsersDirectory(), so this
+  // is the real number of accounts currently following this creator.
+  const followerCount = followerCounts[c.uid] || c.followers || 0;
+  const followingCount = c.followingCount || 0;
+
+  const theirShorts = shorts.filter(s=>s.authorId===c.uid);
+  const theirPosts = posts.filter(p=>p.authorId===c.uid && p.mediaUrl && !p.autoFromShort);
+  const items = [
+    ...theirShorts.map(s=>({...s, kind:'video'})),
+    ...theirPosts.map(p=>({...p, kind:p.mediaType, src:p.mediaUrl}))
+  ];
+
+  return `
+  <div class="profile-banner"></div>
+  <div class="profile-head">
+    ${avatarHTML(c.name,84,c.photoUrl)}
+    <h2>${escapeHTML(c.name)}</h2>
+    <div class="handle">${escapeHTML(c.handle)}</div>
+
+    <div class="profile-stats" style="margin-top:12px;">
+      <span><b>${items.length}</b> Posts</span>
+      <span><b>${followerCount}</b> Followers</span>
+      <span><b>${followingCount}</b> Following</span>
+    </div>
+
+    <button class="follow-btn ${c.following?'following':''}"
+      data-follow-uid="${c.uid}" style="margin-top:2px;">
+      ${c.following?'Following':'Follow'}
+    </button>
+    <button class="message-btn" data-message-uid="${c.uid}">Message</button>
+    <button class="call-btn" data-voice-call="${c.uid}" title="Voice call">${icon.phone}</button>
+    <button class="call-btn" data-video-call="${c.uid}" title="Video call">${icon.videoCam}</button>
+  </div>
+
+  <div class="profile-tabs"><button class="active">Posts</button></div>
+  ${items.length===0
+    ? `<div class="empty"><span class="brand">Nothing here yet</span></div>`
+    : `<div class="post-grid">${items.map(it=>`
+        <div class="grid-cell">
+          ${it.kind==='video'
+            ? `<video src="${it.src}" muted></video><span class="grid-play">${icon.play}</span>`
+            : `<img src="${it.src}" loading="lazy">`}
+        </div>`).join('')}</div>`}
+  `;
+}
+
+function composer(){
+  return `
+  <div class="composer">
+    ${avatarHTML(ME.name)}
+    <div class="composer-body">
+      <textarea id="postText" placeholder="Share something, ${ME.name.split(' ')[0]}..." rows="2"></textarea>
+      ${pendingMedia ? `
+        <div class="media-preview">
+          ${pendingMedia.type==='video'
+            ? `<video src="${pendingMedia.previewUrl}" muted controls></video>`
+            : `<img src="${pendingMedia.previewUrl}">`}
+          <button class="media-remove" id="removeMedia" ${uploadPct!==null?'disabled':''}>${icon.close}</button>
+        </div>` : ''}
+      ${uploadPct!==null ? `
+        <div class="upload-progress"><div class="upload-progress-bar" style="width:${uploadPct}%"></div></div>
+        <div class="upload-label">Uploading… ${uploadPct}%</div>` : ''}
+      <div class="composer-row">
+        <div class="composer-tools">
+          <input type="file" id="mediaInput" accept="image/*,video/*" style="display:none">
+          <button class="media-btn" id="mediaBtn" title="Add photo or video" ${uploadPct!==null?'disabled':''}>${icon.media}</button>
+          <span class="composer-count" id="charCount">0 / 280</span>
+        </div>
+        <button class="post-submit" id="submitPost" disabled>Post</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function feed(list, emptyIsProfile){
+  if(list.length===0){
+    return `<div class="empty"><span class="brand">Nothing here yet</span>${emptyIsProfile?'Posts you share will show up on your profile.':"When people you follow post, it'll show up here."}</div>`;
+  }
+  return `<div class="feed">${list.slice().sort((a,b)=>b.createdAt-a.createdAt).map(postHTML).join('')}</div>`;
+}
+
+function postHTML(p){
+  return `
+  <article class="post" data-id="${p.id}">
+    ${avatarHTML(p.author,null,p.photoUrl)}
+    <div class="post-main">
+      <div class="post-head">
+        <span class="name">${p.author}</span>
+        <span class="handle">${p.handle}</span>
+        <span class="dot">·</span>
+        <span class="time">${timeAgo(p.createdAt)}</span>
+      </div>
+      <div class="post-text">${escapeHTML(p.text)}</div>
+      ${p.mediaUrl ? `<div class="post-media">${p.mediaType==='video' ? `<video src="${p.mediaUrl}" controls preload="metadata"></video>` : `<img src="${p.mediaUrl}" loading="lazy">`}</div>` : ''}
+      <div class="post-actions">
+        <button class="act ${p.liked?'liked':''}" data-like="${p.id}">${icon.heart}<span>${p.likes}</span></button>
+        <button class="act" data-toggle-comments="${p.id}">${icon.comment}<span>${p.comments.length}</span></button>
+        <button class="act" data-share="${p.id}">${icon.share}<span>Share</span></button>
+        ${p.mediaType==='video' && p.downloadable ? `<button class="act" data-post-download="${p.id}">${icon.download}<span>Save</span></button>` : ''}
+      </div>
+      <div class="comments" id="comments-${p.id}" style="display:none">
+        ${p.comments.map(c=>`<div class="comment">${avatarHTML(c.name,30)}<div><span class="name">${c.name}</span>${escapeHTML(c.text)}</div></div>`).join('')}
+        <div class="comment-form">
+          <input type="text" placeholder="Add a comment..." data-comment-input="${p.id}">
+          <button data-comment-submit="${p.id}">Post</button>
+        </div>
+      </div>
+    </div>
+  </article>`;
+}
+
+function profileHeader(){
+  return `
+  <div class="profile-banner" style="position:relative;">
+    <div style="position:absolute;top:12px;right:14px;display:flex;gap:8px;">
+      <button class="sign-out-btn" id="openSettingsBtn" style="position:static;" title="Settings">${icon.settings}<span>Settings</span></button>
+      <button class="sign-out-btn" id="signOutBtnProfile" style="position:static;" title="Sign out">${icon.close}<span>Sign out</span></button>
+    </div>
+  </div>
+  <div class="profile-head">
+    <div class="photo-edit">
+      ${avatarHTML(ME.name,84,ME.photoUrl)}
+      <button class="photo-edit-btn" id="openEditPhoto" title="Change photo">${icon.camera}</button>
+    </div>
+    <h2>${ME.name}</h2>
+    <div class="handle">${ME.handle}</div>
+    <div class="bio">${escapeHTML(ME.bio)}</div>
+    <div class="profile-stats">
+      <span><b>${ME.following}</b> Following</span>
+      <span><b>${ME.followers}</b> Followers</span>
+    </div>
+    <button class="edit-btn" id="openEdit">Edit profile</button>
+  </div>`;
+}
+
+function exploreView(){
+  const q = exploreQuery.trim().toLowerCase();
+  const results = q
+    ? allUsers.filter(u=>u.name.toLowerCase().includes(q) || u.handle.toLowerCase().includes(q))
+    : allUsers;
+  return `<div class="grid-simple">
+    <div class="explore-card" style="padding:12px 16px;">
+      <input type="text" id="profileSearchInput" placeholder="Search people by name or @handle" value="${exploreQuery.replace(/"/g,'&quot;')}"
+        style="width:100%;border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:14px;background:var(--paper-raised);outline:none;font-family:inherit;">
+    </div>
+    ${!q ? trends.map(t=>`<div class="explore-card"><p class="tag">${t.tag}</p><p>${t.n}</p></div>`).join('') : ''}
+    <div class="explore-card">
+      <p class="tag">${q ? `Results for "${escapeHTML(exploreQuery)}"` : 'People to follow'}</p>
+      ${results.length===0
+        ? `<p style="margin-top:8px;">${q ? 'No one matches that search yet.' : 'No other accounts have signed up yet — invite some friends!'}</p>`
+        : results.map(s=>`
+        <div class="suggest-row" style="margin-top:12px" data-open-creator="${s.uid}">
+          ${avatarHTML(s.name,34,s.photoUrl)}
+          <div class="who">
+            <div class="n">${escapeHTML(s.name)}</div>
+            <div class="h">${escapeHTML(s.handle)} · ${s.followers||0} Followers</div>
+          </div>
+          <button class="follow-btn ${s.following?'following':''}" data-follow-uid="${s.uid}">${s.following?'Following':'Follow'}</button>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+const notifIcons = {
+  follow: 'user',
+  like_post: 'heart',
+  like_short: 'heart',
+  comment_post: 'comment',
+  comment_short: 'comment',
+  message: 'mail',
+  call: 'phone'
+};
+
+function notifsView(){
+  if(notifications.length===0){
+    return `<div class="empty"><span class="brand">No notifications yet</span>When people follow you, like, or comment, you'll see it here.</div>`;
+  }
+  return notifications.map(n=>`
+    <div class="notif ${n.read?'':'unread'}">
+      <span class="n-avatar">
+        ${avatarHTML(n.fromName||'User', 40, n.fromPhoto)}
+        <span class="n-badge">${icon[notifIcons[n.type]||'bell']}</span>
+      </span>
+      <div><div class="t">${escapeHTML(n.text||'')}</div><div class="time">${timeAgo(n.createdAt)}</div></div>
+    </div>
+  `).join('');
+}
+
+function messagesView(){
+  const topBar = `<div class="msg-topbar">
+    <span></span>
+    <button id="openCallPicker">${icon.videoCam} New call</button>
+  </div>`;
+  if(threads.length===0){
+    return topBar + `<div class="empty"><span class="brand">No conversations yet</span>Open someone's profile and tap Message to start one.</div>`;
+  }
+  return topBar + threads.map(t=>`
+    <div class="msg-thread" data-open-thread="${t.uid}">
+      ${avatarHTML(t.name||'User',44,t.photoUrl)}
+      <div class="who">
+        <div class="n">${escapeHTML(t.name||'User')}</div>
+        <div class="preview">${escapeHTML(t.lastText||'')}</div>
+      </div>
+      <div class="time">${timeAgo(t.lastTs)}</div>
+    </div>
+  `).join('');
+}
+
+function conversationView(){
+  const other = allUsers.find(u=>u.uid===activeConversationUid)
+    || (viewingCreator && viewingCreator.uid===activeConversationUid ? viewingCreator : null)
+    || (threads.find(t=>t.uid===activeConversationUid));
+  const name = other ? other.name : 'User';
+  const photo = other ? other.photoUrl : null;
+
+  return `
+  <div class="convo-wrap">
+    <div class="convo-head">
+      <button data-convo-back>${icon.back}</button>
+      ${avatarHTML(name,34,photo)}
+      <div><div class="n">${escapeHTML(name)}</div><div class="h">${other && other.handle ? escapeHTML(other.handle) : ''}</div></div>
+      <button class="call-btn" data-voice-call="${activeConversationUid}" title="Voice call">${icon.phone}</button>
+      <button class="call-btn" data-video-call="${activeConversationUid}" title="Video call">${icon.videoCam}</button>
+    </div>
+    <div class="convo-msgs">
+      ${(()=>{ const visible = conversationMessages.filter(m=>!(m.deletedFor && m.deletedFor[ME.uid]));
+        return visible.length===0
+          ? `<div class="convo-empty">Say hello 👋</div>`
+          : visible.map(m=>`
+            <div class="convo-bubble ${m.from===ME.uid?'mine':'theirs'}${m.deleted?' deleted':''}" data-msg-bubble data-msg-id="${m.id}">${m.deleted ? 'This message was deleted' : escapeHTML(m.text)}</div>
+          `).join('');
+      })()}
+    </div>
+    <div class="convo-input">
+      <input type="text" id="convoInput" placeholder="Message ${escapeHTML(name.split(' ')[0])}..." autocomplete="off">
+      <button id="convoSend">${icon.send}</button>
+    </div>
+  </div>`;
+}
+
+function rightPanel(){
+  return `
+  <aside class="panel">
+    <div class="card profile-card">
+      ${avatarHTML(ME.name)}
+      <h3>${ME.name}</h3>
+      <p>${ME.handle}</p>
+      <div class="stat-row">
+        <span><b>${ME.following}</b>Following</span>
+        <span><b>${ME.followers}</b>Followers</span>
+      </div>
+      <button class="follow-btn" id="signOutBtn" style="width:100%;margin-top:10px;">Sign out</button>
+    </div>
+    <div class="card">
+      <h4>Trending</h4>
+      ${trends.map(t=>`<div class="trend"><span class="tag">${t.tag}</span><span class="n">${t.n}</span></div>`).join('')}
+    </div>
+    <div class="card">
+      <h4>Suggested for you</h4>
+      ${suggestions.length===0 ? `<p style="font-size:13px;color:var(--ink-soft);">No other accounts yet.</p>` : suggestions.map(s=>`
+        <div class="suggest-row" data-open-creator="${s.uid}">
+          ${avatarHTML(s.name,34,s.photoUrl)}
+          <div class="who">
+            <div class="n">${escapeHTML(s.name)}</div>
+            <div class="h">${escapeHTML(s.handle)} · ${s.followers||0} Followers</div>
+          </div>
+          <button class="follow-btn ${s.following?'following':''}" data-follow-uid="${s.uid}">${s.following?'Following':'Follow'}</button>
+        </div>`).join('')}
+    </div>
+  </aside>`;
+}
+
+function settingsModal(){
+  return `
+  <div class="modal-back" id="settingsModalBack">
+    <div class="modal">
+      <h3>Settings</h3>
+
+      <div class="settings-section">
+        <div class="settings-label">Account</div>
+        <button class="settings-row" id="settingsEditProfile">
+          <span>${icon.user}Edit profile</span>
+        </button>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-label">Notifications</div>
+        <button class="settings-row" id="settingsNotifBtn">
+          <span>${icon.bell}${notifButtonLabel()}</span>
+        </button>
+        <p class="settings-hint">Alerts (including incoming calls) only reach this device while the app is open in a browser tab, foreground or background — a browser can't wake up and notify you once it's fully closed.</p>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-label">Call ringtone</div>
+        ${RINGTONES.map(r=>`
+          <div class="settings-row ringtone-row ${ME.ringtone===r.id?'selected':''}" data-ringtone="${r.id}">
+            <span>${r.name}</span>
+            <button class="ringtone-preview" data-preview-ringtone="${r.id}" title="Preview">${icon.play}</button>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-label">Appearance</div>
+        <button class="settings-row" id="settingsThemeToggle">
+          <span>${document.documentElement.classList.contains('dark')?icon.sun:icon.moon}${document.documentElement.classList.contains('dark')?'Light mode':'Dark mode'}</span>
+        </button>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-ghost" id="closeSettings">Close</button>
+        <button class="btn-solid" id="settingsSignOut" style="background:var(--berry);">Sign out</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function setRingtone(id){
+  if(!RINGTONES.some(r=>r.id===id) || ME.ringtone===id) return;
+  ME.ringtone = id;
+  render();
+  try{ await fbPatch(`users/${ME.uid}`, { ringtone:id }); syncStatus='online'; }
+  catch(err){ console.error('Could not save ringtone:', err); syncStatus='offline'; }
+}
+
+function bindSettingsModal(){
+  const back = document.getElementById('settingsModalBack');
+  if(back) back.onclick = (e)=>{ if(e.target.id==='settingsModalBack'){ showSettingsModal=false; render(); } };
+  const close = document.getElementById('closeSettings');
+  if(close) close.onclick = ()=>{ showSettingsModal=false; render(); };
+  const editProfile = document.getElementById('settingsEditProfile');
+  if(editProfile) editProfile.onclick = ()=>{ showSettingsModal=false; showEditModal=true; render(); };
+  const notifBtn = document.getElementById('settingsNotifBtn');
+  if(notifBtn) notifBtn.onclick = requestDeviceNotifications;
+  const themeBtn = document.getElementById('settingsThemeToggle');
+  if(themeBtn) themeBtn.onclick = ()=>{ document.documentElement.classList.toggle('dark'); render(); };
+  const signOut = document.getElementById('settingsSignOut');
+  if(signOut) signOut.onclick = async ()=>{ try{ await auth.signOut(); }catch(err){ console.error('Sign-out failed:', err); } };
+  document.querySelectorAll('[data-ringtone]').forEach(row=>row.onclick=(e)=>{
+    if(e.target.closest('[data-preview-ringtone]')) return; // preview button handles itself
+    setRingtone(row.dataset.ringtone);
+  });
+  document.querySelectorAll('[data-preview-ringtone]').forEach(btn=>btn.onclick=(e)=>{
+    e.stopPropagation();
+    previewRingtone(btn.dataset.previewRingtone);
+  });
+}
+
+function editModal(){
+  return `
+  <div class="modal-back" id="modalBack">
+    <div class="modal">
+      <h3>Edit profile</h3>
+      <div class="modal-avatar-row">
+        ${avatarHTML(ME.name,56)}
+        <input type="file" id="photoInput" accept="image/*" style="display:none">
+        <button class="modal-change-photo" id="changePhotoBtn" ${photoUploadPct!==null?'disabled':''}>${photoUploadPct!==null?`Uploading… ${photoUploadPct}%`:'Change photo'}</button>
+      </div>
+      <label>Name</label>
+      <input id="editName" value="${ME.name}">
+      <label>Bio</label>
+      <textarea id="editBio" rows="3">${ME.bio}</textarea>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="cancelEdit">Cancel</button>
+        <button class="btn-solid" id="saveEdit">Save</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function signInScreen(errorMsg){
+  const phoneSection = phoneStep==='input' ? `
+    <input type="tel" id="phoneNumberInput" placeholder="+1 555 555 5555" value="${phoneNumberValue.replace(/"/g,'')}">
+    <button class="btn-ghost" id="sendPhoneCode">Send code</button>
+  ` : `
+    <p class="signin-hint">Code sent to ${escapeHTML(phoneNumberValue)}</p>
+    <input type="text" id="phoneCodeInput" placeholder="6-digit code" inputmode="numeric" maxlength="6">
+    <button class="btn-ghost" id="verifyPhoneCode">Verify</button>
+    <button class="btn-ghost" id="phoneBack">Use a different number</button>
+  `;
+  return `<div class="signin-screen">
+    <div class="signin-card">
+      <h1 class="brand" style="font-size:26px;margin-bottom:6px;">Welcome</h1>
+      <p style="color:var(--ink-soft); margin:0 0 24px; font-size:14px;">Sign in to post, upload Shorts, and get your own profile.</p>
+      <button class="signin-google-btn" id="googleSignIn">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h11.8c-.5 2.7-2 5-4.3 6.6v5.5h7C42.6 37 45.1 31.3 45.1 24.5z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.4l-7-5.5c-2 1.3-4.5 2.1-7.5 2.1-5.7 0-10.6-3.9-12.3-9.1H4.4v5.7C8 41.1 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.7 28.1c-.4-1.3-.7-2.7-.7-4.1s.3-2.8.7-4.1v-5.7H4.4C3 17 2.2 20.4 2.2 24s.8 7 2.2 9.8l7.3-5.7z"/><path fill="#EA4335" d="M24 10.9c3.2 0 6.1 1.1 8.4 3.3l6.2-6.2C34.9 4.3 29.9 2 24 2 15.4 2 8 6.9 4.4 14.2l7.3 5.7C13.4 14.7 18.3 10.9 24 10.9z"/></svg>
+        Sign in with Google
+      </button>
+      <div class="signin-divider"><span>or use your phone</span></div>
+      ${phoneSection}
+      <div id="recaptcha-container"></div>
+      ${errorMsg ? `<p class="signin-error">${escapeHTML(errorMsg)}</p>` : ''}
+    </div>
+  </div>`;
+}
+
+function ensureRecaptcha(){
+  if(recaptchaVerifier) return recaptchaVerifier;
+  recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', { size:'invisible' });
+  return recaptchaVerifier;
+}
+
+function bindSignIn(){
+  const googleBtn = document.getElementById('googleSignIn');
+  if(googleBtn) googleBtn.onclick = async ()=>{
+    googleBtn.disabled = true;
+    try{ await auth.signInWithPopup(googleProvider); }
+    catch(err){
+      console.error('Google sign-in failed:', err);
+      document.getElementById('app').innerHTML = signInScreen(err.message);
+      bindSignIn();
+    }
+  };
+
+  const sendPhoneCode = document.getElementById('sendPhoneCode');
+  if(sendPhoneCode) sendPhoneCode.onclick = async ()=>{
+    const input = document.getElementById('phoneNumberInput');
+    const number = (input.value || '').trim();
+    if(!number.startsWith('+')){
+      document.getElementById('app').innerHTML = signInScreen('Include your country code, e.g. +1 555 555 5555.');
+      bindSignIn();
+      return;
+    }
+    sendPhoneCode.disabled = true;
+    try{
+      const verifier = ensureRecaptcha();
+      const result = await auth.signInWithPhoneNumber(number, verifier);
+      phoneConfirmation = result;
+      phoneNumberValue = number;
+      phoneStep = 'code';
+      document.getElementById('app').innerHTML = signInScreen();
+      bindSignIn();
+    }catch(err){
+      console.error('Sending code failed:', err);
+      document.getElementById('app').innerHTML = signInScreen(err.message);
+      bindSignIn();
+    }
+  };
+
+  const verifyPhoneCode = document.getElementById('verifyPhoneCode');
+  if(verifyPhoneCode) verifyPhoneCode.onclick = async ()=>{
+    const code = (document.getElementById('phoneCodeInput').value || '').trim();
+    if(!code || !phoneConfirmation) return;
+    verifyPhoneCode.disabled = true;
+    try{ await phoneConfirmation.confirm(code); }
+    catch(err){
+      console.error('Code verification failed:', err);
+      document.getElementById('app').innerHTML = signInScreen(err.message);
+      bindSignIn();
+    }
+  };
+
+  const phoneBack = document.getElementById('phoneBack');
+  if(phoneBack) phoneBack.onclick = ()=>{
+    phoneStep = 'input';
+    phoneConfirmation = null;
+    document.getElementById('app').innerHTML = signInScreen();
+    bindSignIn();
+  };
+}
+
+function accountSetupLoadingScreen(){
+  return `<div class="signin-screen"><div class="signin-card">
+    <h1 class="brand" style="font-size:26px;margin-bottom:6px;">Welcome</h1>
+    <p style="color:var(--ink-soft);margin:0;font-size:14px;">Setting up your account…</p>
+  </div></div>`;
+}
+
+function escapeHTML(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+/* ---------------- EVENTS ---------------- */
+function bind(){
+  document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=async ()=>{
+    view=b.dataset.nav; showEditModal=false; showUploadShortModal=false; render(); window.scrollTo(0,0);
+    if(view==='profile' || view==='explore'){
+      await refreshMyCounts();
+      await loadUsersDirectory();
+      render();
+    }
+    if(view==='notifications'){
+      await loadNotifications();
+      render();
+      markNotificationsRead();
+    }
+    if(view==='messages'){
+      await loadThreads();
+      render();
+    }
+  });
+
+  const focusBtn = document.getElementById('focusComposer');
+  if(focusBtn) focusBtn.onclick = ()=>{ view='home'; render(); setTimeout(()=>document.getElementById('postText')?.focus(),0); };
+
+  const themeBtn = document.getElementById('themeToggle');
+  if(themeBtn) themeBtn.onclick = ()=>{ document.documentElement.classList.toggle('dark'); render(); };
+
+  const notifPermBtn = document.getElementById('notifPermBtn');
+  if(notifPermBtn) notifPermBtn.onclick = requestDeviceNotifications;
+
+  const textarea = document.getElementById('postText');
+  const submitBtn = document.getElementById('submitPost');
+  if(textarea){
+    textarea.value = composerDraftText; // preserve text across re-renders (e.g. after picking media)
+    const updateSubmitState = ()=>{
+      const len = textarea.value.length;
+      document.getElementById('charCount').textContent = `${len} / 280`;
+      submitBtn.disabled = (len===0 && !pendingMedia) || len>280;
+    };
+    updateSubmitState();
+    textarea.oninput = ()=>{ composerDraftText = textarea.value; updateSubmitState(); };
+
+    const mediaBtn = document.getElementById('mediaBtn');
+    const mediaInput = document.getElementById('mediaInput');
+    if(mediaBtn) mediaBtn.onclick = ()=> mediaInput.click();
+    if(mediaInput) mediaInput.onchange = ()=>{
+      const file = mediaInput.files[0];
+      if(!file) return;
+      if(file.size > MAX_MEDIA_MB*1024*1024){
+        alert(`That file is over ${MAX_MEDIA_MB}MB. Please pick something smaller.`);
+        return;
+      }
+      const type = file.type.startsWith('video') ? 'video' : 'image';
+      pendingMedia = { file, previewUrl:URL.createObjectURL(file), type };
+      render();
+    };
+    const removeMedia = document.getElementById('removeMedia');
+    if(removeMedia) removeMedia.onclick = ()=>{ pendingMedia=null; render(); };
+
+    submitBtn.onclick = async ()=>{
+      const text = textarea.value.trim();
+      if(!text && !pendingMedia) return;
+      submitBtn.disabled = true;
+      let mediaUrl = null, mediaType = null;
+      if(pendingMedia){
+        mediaType = pendingMedia.type;
+        try{
+          uploadPct = 0; render();
+          mediaUrl = await uploadToStorage(pendingMedia.file, pct=>{ uploadPct = pct; document.querySelector('.upload-progress-bar') && (document.querySelector('.upload-progress-bar').style.width = pct+'%', document.querySelector('.upload-label').textContent = 'Uploading… '+pct+'%'); });
+        }catch(err){
+          console.error(err);
+          uploadPct = null;
+          alert('Upload failed: '+err.message);
+          render();
+          return;
+        }
+        uploadPct = null;
+      }
+      const newPost = { author:ME.name, handle:ME.handle, authorId:ME.uid, photoUrl:ME.photoUrl||null, createdAt:Date.now(), text, mediaUrl, mediaType, likes:0 };
+      try{
+        const res = await fbPost('posts', newPost);
+        posts.push({ ...newPost, id:res.name, liked:false, comments:[] });
+        syncStatus='online';
+      }catch(err){
+        console.error(err);
+        posts.push({ ...newPost, id:'local-'+Date.now(), liked:false, comments:[] });
+        syncStatus='offline';
+      }
+      composerDraftText = '';
+      pendingMedia = null;
+      render();
+    };
+  }
+
+  document.querySelectorAll('[data-like]').forEach(b=>b.onclick=async ()=>{
+    const p = posts.find(p=>p.id==b.dataset.like);
+    const newLiked = !p.liked;
+    p.liked = newLiked;
+    p.likes += newLiked ? 1 : -1;
+    render();
+    try{
+      if(newLiked) await fbPatch(`posts/${p.id}/likedBy`, { [ME.uid]: true });
+      else await fbDelete(`posts/${p.id}/likedBy/${ME.uid}`);
+      syncStatus='online';
+      if(newLiked && p.authorId) sendNotification(p.authorId, { type:'like_post', text:`${ME.name} liked your post`, targetId:p.id });
+    }catch(err){ console.error(err); syncStatus='offline'; }
+  });
+
+  document.querySelectorAll('[data-toggle-comments]').forEach(b=>b.onclick=()=>{
+    const el = document.getElementById('comments-'+b.dataset.toggleComments);
+    el.style.display = el.style.display==='none' ? 'flex' : 'none';
+  });
+
+  document.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>{
+    b.querySelector('span').textContent = 'Copied';
+    setTimeout(()=>{ b.querySelector('span').textContent='Share'; },1200);
+  });
+
+  document.querySelectorAll('[data-post-download]').forEach(b=>b.onclick=()=>{
+    const p = posts.find(p=>p.id==b.dataset.postDownload);
+    if(p && p.mediaUrl) window.open(downloadUrlFor(p.mediaUrl), '_blank');
+  });
+
+  document.querySelectorAll('[data-comment-submit]').forEach(b=>b.onclick=async ()=>{
+    const id = b.dataset.commentSubmit;
+    const input = document.querySelector(`[data-comment-input="${id}"]`);
+    const text = input.value.trim();
+    if(!text) return;
+    const comment = { name:ME.name, text, createdAt:Date.now() };
+    const post = posts.find(p=>p.id==id);
+    try{
+      const res = await fbPost('posts/'+id+'/comments', comment);
+      post.comments.push({ ...comment, id:res.name });
+      syncStatus='online';
+      if(post.authorId) sendNotification(post.authorId, { type:'comment_post', text:`${ME.name} commented: "${text.slice(0,60)}"`, targetId:id });
+    }catch(err){
+      console.error(err);
+      post.comments.push({ ...comment, id:'local-'+Date.now() });
+      syncStatus='offline';
+    }
+    render();
+    setTimeout(()=>document.getElementById('comments-'+id).style.display='flex',0);
+  });
+
+  /* Shorts: autoplay whichever short is in view, pause the rest */
+  const shortsWrap = document.getElementById('shortsWrap');
+  if(shortsWrap){
+    const videos = shortsWrap.querySelectorAll('video[data-video]');
+    const io = new IntersectionObserver(entries=>{
+      entries.forEach(e=>{
+        const vid = e.target;
+        vid._wasIntersecting = e.isIntersecting;
+        if(e.isIntersecting){
+          vid.muted = !shortsSoundOn;
+          const btn = vid.closest('.short')?.querySelector('[data-mute]');
+          if(btn) btn.innerHTML = vid.muted ? icon.mute : icon.unmute;
+          vid.play().catch(()=>{});
+        }
+        else{ vid.pause(); }
+      });
+    }, { root:shortsWrap, threshold:0.6 });
+    videos.forEach(v=>{
+      io.observe(v);
+
+      // Some connections stall a few seconds into buffering and never recover
+      // on their own — that used to require a manual page refresh to fix.
+      // Detect it and reload the same video automatically instead.
+      const forceReload = ()=>{
+        const src = v.currentSrc || v.src;
+        if(!src) return;
+        const wasIntersecting = v._wasIntersecting;
+        v.load();
+        if(wasIntersecting) v.play().catch(()=>{});
+      };
+      v.addEventListener('error', forceReload);
+      v.addEventListener('stalled', ()=>{
+        clearTimeout(v._stallTimer);
+        v._stallTimer = setTimeout(()=>{ if(v.readyState < 3) forceReload(); }, 4000);
+      });
+      v.addEventListener('waiting', ()=>{
+        clearTimeout(v._stallTimer);
+        v._stallTimer = setTimeout(()=>{ if(v.readyState < 3) forceReload(); }, 4000);
+      });
+      v.addEventListener('playing', ()=>clearTimeout(v._stallTimer));
+    });
+
+    shortsWrap.querySelectorAll('[data-mute]').forEach(b=>b.onclick=(e)=>{
+      e.stopPropagation();
+      toggleShortSound(b.closest('.short'));
+    });
+    shortsWrap.querySelectorAll('[data-short-like]').forEach(b=>b.onclick=(e)=>{
+      e.stopPropagation();
+      const s = shorts.find(sh=>sh.id===b.dataset.shortLike);
+      if(s) setShortLiked(s.id, !s.liked);
+    });
+    shortsWrap.querySelectorAll('[data-short-share]').forEach(b=>b.onclick=(e)=>{
+      e.stopPropagation();
+      b.querySelector('span').textContent = 'Copied';
+      setTimeout(()=>{ b.querySelector('span').textContent='Share'; },1200);
+    });
+    shortsWrap.querySelectorAll('[data-short-comment]').forEach(b=>b.onclick=(e)=>{
+      e.stopPropagation();
+      openShortComments(b.dataset.shortComment);
+    });
+    shortsWrap.querySelectorAll('[data-short-download]').forEach(b=>b.onclick=(e)=>{
+      e.stopPropagation();
+      const s = shorts.find(sh=>sh.id===b.dataset.shortDownload);
+      if(s && s.src) window.open(downloadUrlFor(s.src), '_blank');
+    });
+    shortsWrap.querySelectorAll('[data-short-report]').forEach(b=>b.onclick=async (e)=>{
+      e.stopPropagation();
+      const s = shorts.find(sh=>sh.id===b.dataset.shortReport);
+      if(!s) return;
+      if(!confirm('Report this video as inappropriate?')) return;
+      await reportShort(s);
+    });
+    shortsWrap.querySelectorAll('[data-open-creator-short]').forEach(el=>el.onclick=(e)=>{
+      e.stopPropagation();
+      openCreatorProfile(el.dataset.openCreatorShort);
+    });
+
+    // Double-tap (or double-click) anywhere on the video to like it, TikTok/Reels-style
+    shortsWrap.querySelectorAll('.short').forEach(shortEl=>{
+      let lastTap = 0;
+      shortEl.addEventListener('click', (e)=>{
+        if(e.target.closest('button')) return; // rail/mute buttons handle themselves
+        const now = Date.now();
+        if(now - lastTap < 320){
+          const id = shortEl.dataset.short;
+          const s = shorts.find(sh=>sh.id===id);
+          if(s && !s.liked) setShortLiked(id, true);
+          spawnHeartBurst(shortEl);
+          lastTap = 0;
+        } else {
+          lastTap = now;
+        }
+      });
+
+      // Swipe on the left side of the screen to toggle sound — a quick
+      // one-handed alternative to tapping the small mute button, without
+      // interfering with the vertical swipe used to move between Shorts.
+      let touchStartX=null, touchStartY=null, touchStartedOnLeft=false;
+      shortEl.addEventListener('touchstart', (e)=>{
+        if(e.target.closest('button')) return;
+        const t = e.touches[0];
+        const rect = shortEl.getBoundingClientRect();
+        touchStartX = t.clientX;
+        touchStartY = t.clientY;
+        touchStartedOnLeft = (t.clientX - rect.left) < rect.width/2;
+      }, {passive:true});
+      shortEl.addEventListener('touchend', (e)=>{
+        if(touchStartX===null) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - touchStartX;
+        const dy = t.clientY - touchStartY;
+        // Mostly-horizontal drag, started on the left half, past a small
+        // threshold so normal taps/scrolls don't accidentally trigger it.
+        if(touchStartedOnLeft && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)*1.5){
+          toggleShortSound(shortEl);
+        }
+        touchStartX=null; touchStartY=null;
+      }, {passive:true});
+    });
+  }
+
+  const openUploadShort = document.getElementById('openUploadShort');
+  if(openUploadShort) openUploadShort.onclick = ()=>{ showUploadShortModal=true; showEditModal=false; render(); };
+
+  /* ---- Stories: add + view ---- */
+  const storyFileInput = document.getElementById('storyFileInput');
+  const addStoryBtn = document.getElementById('addStoryBtn');
+  if(addStoryBtn) addStoryBtn.onclick = (e)=>{ e.stopPropagation(); storyFileInput.value=''; storyFileInput.click(); };
+  if(storyFileInput) storyFileInput.onchange = async ()=>{
+    const file = storyFileInput.files[0];
+    if(!file) return;
+    if(file.size > MAX_MEDIA_MB*1024*1024){
+      alert(`That file is over ${MAX_MEDIA_MB}MB. Please pick something smaller.`);
+      return;
+    }
+    const mediaType = file.type.startsWith('video') ? 'video' : 'image';
+    try{
+      storyUploadPct = 0; render();
+      const mediaUrl = await uploadToStorage(file, pct=>{ storyUploadPct = pct; });
+      const newStory = { authorId:ME.uid, name:ME.name, handle:ME.handle, photoUrl:ME.photoUrl||null, mediaUrl, mediaType, createdAt:Date.now() };
+      try{
+        const res = await fbPost('stories', newStory);
+        stories = stories.filter(s=>s.authorId!==ME.uid); // one active story per person, newest replaces older
+        stories.unshift({ ...newStory, id:res.name });
+        syncStatus='online';
+      }catch(err){
+        console.error('Story upload failed to save:', err);
+        stories.unshift({ ...newStory, id:'local-story-'+Date.now() });
+        syncStatus='offline';
+      }
+      storyUploadPct = null;
+      render();
+    }catch(err){
+      console.error(err);
+      storyUploadPct = null;
+      alert('Story upload failed: '+err.message);
+      render();
+    }
+  };
+  const myStoryRing = document.getElementById('myStoryRing');
+  if(myStoryRing) myStoryRing.onclick = (e)=>{
+    if(e.target.closest('#addStoryBtn')) return; // the + button handles itself
+    const mine = myActiveStory();
+    if(mine){ showStoryViewer = mine; render(); }
+  };
+  document.querySelectorAll('[data-view-story]').forEach(el=>el.onclick=()=>{
+    const s = stories.find(st=>st.id===el.dataset.viewStory);
+    if(s){ showStoryViewer = s; render(); }
+  });
+  const closeStoryViewer = document.getElementById('closeStoryViewer');
+  if(closeStoryViewer) closeStoryViewer.onclick = ()=>{ showStoryViewer=null; render(); };
+  const storyModalBack = document.getElementById('storyModalBack');
+  if(storyModalBack) storyModalBack.onclick = (e)=>{ if(e.target.id==='storyModalBack'){ showStoryViewer=null; render(); } };
+
+  const shortFileInput = document.getElementById('shortFileInput');
+  const pickShortFile = document.getElementById('pickShortFile');
+  if(pickShortFile) pickShortFile.onclick = ()=> shortFileInput.click();
+  if(shortFileInput) shortFileInput.onchange = ()=>{
+    const file = shortFileInput.files[0];
+    if(!file) return;
+    if(!file.type.startsWith('video')){ alert('Please choose a video file.'); return; }
+    if(file.size > MAX_MEDIA_MB*1024*1024){
+      alert(`That file is over ${MAX_MEDIA_MB}MB. Please pick something smaller.`);
+      shortFileInput.value = '';
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    // Probe the video's duration before accepting it — Shorts are capped at 3 minutes.
+    const probe = document.createElement('video');
+    probe.preload = 'metadata';
+    probe.onloadedmetadata = ()=>{
+      if(probe.duration && probe.duration > MAX_SHORT_SECONDS){
+        alert(`Shorts must be ${Math.round(MAX_SHORT_SECONDS/60)} minutes or under. That video is about ${Math.ceil(probe.duration/60)} min long — trim it and try again.`);
+        URL.revokeObjectURL(url);
+        shortFileInput.value = '';
+        return;
+      }
+      pendingShortFile = { file, previewUrl:url };
+      render();
+    };
+    probe.onerror = ()=>{
+      // Couldn't read duration (unusual format) — let it through, the upload step will surface any real problem.
+      pendingShortFile = { file, previewUrl:url };
+      render();
+    };
+    probe.src = url;
+  };
+  const shortCaptionEl = document.getElementById('shortCaption');
+  if(shortCaptionEl) shortCaptionEl.oninput = ()=>{ shortCaptionDraft = shortCaptionEl.value; };
+  const removeShortFile = document.getElementById('removeShortFile');
+  if(removeShortFile) removeShortFile.onclick = ()=>{ pendingShortFile=null; render(); };
+  const cancelUploadShort = document.getElementById('cancelUploadShort');
+  if(cancelUploadShort) cancelUploadShort.onclick = ()=>{ showUploadShortModal=false; pendingShortFile=null; shortCaptionDraft=''; shortDownloadableDraft=false; render(); };
+  const shortModalBack = document.getElementById('shortModalBack');
+  if(shortModalBack) shortModalBack.onclick = (e)=>{ if(e.target.id==='shortModalBack'){ showUploadShortModal=false; pendingShortFile=null; shortCaptionDraft=''; shortDownloadableDraft=false; render(); } };
+
+  const saveUploadShort = document.getElementById('saveUploadShort');
+  if(saveUploadShort) saveUploadShort.onclick = async ()=>{
+    if(!pendingShortFile) return;
+    const caption = (shortCaptionEl?.value || '').trim();
+    const downloadable = !!document.getElementById('shortDownloadableToggle')?.checked;
+    try{
+      shortUploadPct = 0; render();
+      const src = await uploadToStorage(pendingShortFile.file, pct=>{
+        shortUploadPct = pct;
+        const bar = document.querySelector('#shortModalBack .upload-progress-bar');
+        const lbl = document.querySelector('#shortModalBack .upload-label');
+        if(bar) bar.style.width = pct+'%';
+        if(lbl) lbl.textContent = 'Uploading… '+pct+'%';
+      });
+      const newShort = { author:ME.name, handle:ME.handle, authorId:ME.uid, photoUrl:ME.photoUrl||null, caption, src, likes:0, createdAt:Date.now(), downloadable };
+      let savedShortId = null;
+      try{
+        const res = await fbPost('shorts', newShort);
+        savedShortId = res.name;
+        shorts.unshift({ ...newShort, id:res.name, comments:[] });
+        syncStatus='online';
+      }catch(err){
+        console.error(err);
+        shorts.unshift({ ...newShort, id:'local-short-'+Date.now(), comments:[] });
+        syncStatus='offline';
+      }
+
+      // Automatically cross-post every uploaded Short/video to the normal Posts feed.
+      // The same Cloudinary URL is reused, so the video is uploaded only once.
+      const autoPost = {
+        author:ME.name,
+        handle:ME.handle,
+        authorId:ME.uid,
+        photoUrl:ME.photoUrl||null,
+        createdAt:Date.now(),
+        text:caption,
+        mediaUrl:src,
+        mediaType:'video',
+        likes:0,
+        downloadable,
+        autoFromShort:true,
+        shortId:savedShortId || null
+      };
+      try{
+        const postRes = await fbPost('posts', autoPost);
+        posts.unshift({ ...autoPost, id:postRes.name, liked:false, comments:[] });
+        syncStatus='online';
+      }catch(err){
+        console.error('Auto post failed:', err);
+        posts.unshift({ ...autoPost, id:'local-auto-post-'+Date.now(), liked:false, comments:[] });
+        syncStatus='offline';
+      }
+
+      showUploadShortModal=false; pendingShortFile=null; shortCaptionDraft=''; shortUploadPct=null; shortDownloadableDraft=false;
+      render();
+    }catch(err){
+      console.error(err);
+      shortUploadPct=null;
+      alert('Upload failed: '+err.message);
+      render();
+    }
+  };
+
+  document.querySelectorAll('[data-follow-uid]').forEach(b=>b.onclick=async (e)=>{
+    e.stopPropagation();
+    await toggleFollow(b.dataset.followUid);
+    render();
+  });
+
+  document.querySelectorAll('[data-open-thread]').forEach(el=>el.onclick=()=>{
+    openConversation(el.dataset.openThread);
+  });
+
+  document.querySelectorAll('[data-message-uid]').forEach(b=>b.onclick=(e)=>{
+    e.stopPropagation();
+    openConversation(b.dataset.messageUid);
+  });
+
+  document.querySelectorAll('[data-voice-call]').forEach(b=>b.onclick=(e)=>{
+    e.stopPropagation();
+    if(b.dataset.voiceCall) startCall([b.dataset.voiceCall], 'voice');
+  });
+  document.querySelectorAll('[data-video-call]').forEach(b=>b.onclick=(e)=>{
+    e.stopPropagation();
+    if(b.dataset.videoCall) startCall([b.dataset.videoCall], 'video');
+  });
+  const openCallPicker = document.getElementById('openCallPicker');
+  if(openCallPicker) openCallPicker.onclick = ()=>{ showCallPicker=true; showEditModal=false; showUploadShortModal=false; callPickerSelected={}; callPickerQuery=''; render(); };
+
+  const convoBack = document.querySelector('[data-convo-back]');
+  if(convoBack) convoBack.onclick = async ()=>{
+    activeConversationUid = null;
+    view = 'messages';
+    await loadThreads();
+    render();
+  };
+
+  const convoInput = document.getElementById('convoInput');
+  const convoSend = document.getElementById('convoSend');
+  if(convoInput && convoSend){
+    scrollConvoToBottom();
+    const doSend = ()=>{
+      const text = convoInput.value;
+      if(!text.trim()) return;
+      convoInput.value = '';
+      sendMessage(activeConversationUid, text);
+    };
+    convoSend.onclick = doSend;
+    convoInput.onkeydown = (e)=>{ if(e.key==='Enter'){ e.preventDefault(); doSend(); } };
+    convoInput.focus();
+  }
+
+  // Double-tap (or double-click) a message bubble to bring up delete options.
+  // Uses manual tap-timing rather than the native dblclick event so it's
+  // consistent between touch and mouse input.
+  document.querySelectorAll('[data-msg-bubble]').forEach(el=>el.onclick=()=>{
+    const id = el.dataset.msgId;
+    const now = Date.now();
+    if(lastBubbleTap.id===id && (now-lastBubbleTap.time)<350){
+      lastBubbleTap = { id:null, time:0 };
+      openMessageActions(id);
+    }else{
+      lastBubbleTap = { id, time:now };
+    }
+  });
+
+  document.querySelectorAll('[data-open-creator]').forEach(el=>el.onclick=(e)=>{
+    if(e.target.closest('[data-follow-uid]')) return; // follow button handles itself
+    openCreatorProfile(el.dataset.openCreator);
+  });
+
+  const profileSearchInput = document.getElementById('profileSearchInput');
+  if(profileSearchInput){
+    profileSearchInput.focus();
+    const pos = profileSearchInput.value.length;
+    profileSearchInput.setSelectionRange(pos,pos);
+    profileSearchInput.oninput = ()=>{ exploreQuery = profileSearchInput.value; render(); };
+  }
+
+  const openEdit = document.getElementById('openEdit');
+  if(openEdit) openEdit.onclick = ()=>{ showEditModal=true; showUploadShortModal=false; render(); };
+  const openEditPhoto = document.getElementById('openEditPhoto');
+  if(openEditPhoto) openEditPhoto.onclick = ()=>{ showEditModal=true; showUploadShortModal=false; render(); setTimeout(()=>document.getElementById('changePhotoBtn')?.click(),0); };
+  const cancelEdit = document.getElementById('cancelEdit');
+  if(cancelEdit) cancelEdit.onclick = ()=>{ showEditModal=false; render(); };
+
+  const changePhotoBtn = document.getElementById('changePhotoBtn');
+  const photoInput = document.getElementById('photoInput');
+  if(changePhotoBtn) changePhotoBtn.onclick = ()=> photoInput.click();
+  if(photoInput) photoInput.onchange = async ()=>{
+    const file = photoInput.files[0];
+    if(!file) return;
+    if(file.size > MAX_MEDIA_MB*1024*1024){
+      alert(`That file is over ${MAX_MEDIA_MB}MB. Please pick something smaller.`);
+      return;
+    }
+    try{
+      photoUploadPct = 0; render();
+      const url = await uploadToStorage(file, pct=>{ photoUploadPct = pct; const b=document.getElementById('changePhotoBtn'); if(b) b.textContent = `Uploading… ${pct}%`; });
+      ME.photoUrl = url;
+      photoUploadPct = null;
+      render();
+      try{ await fbPatch(`users/${ME.uid}`, { photoUrl: ME.photoUrl }); syncStatus='online'; }
+      catch(err){ console.error(err); syncStatus='offline'; }
+    }catch(err){
+      console.error(err);
+      photoUploadPct = null;
+      alert('Photo upload failed: '+err.message);
+      render();
+    }
+  };
+  const saveEdit = document.getElementById('saveEdit');
+  if(saveEdit) saveEdit.onclick = async ()=>{
+    ME.name = document.getElementById('editName').value.trim() || ME.name;
+    ME.bio = document.getElementById('editBio').value.trim();
+    showEditModal = false;
+    render();
+    try{ await fbPatch(`users/${ME.uid}`, { name: ME.name, bio: ME.bio }); syncStatus='online'; }
+    catch(err){ console.error(err); syncStatus='offline'; }
+    render();
+  };
+  const modalBack = document.getElementById('modalBack');
+  if(modalBack) modalBack.onclick = (e)=>{ if(e.target.id==='modalBack'){ showEditModal=false; render(); } };
+
+  const doSignOut = async ()=>{ try{ await auth.signOut(); }catch(err){ console.error('Sign-out failed:', err); } };
+  const signOutBtn = document.getElementById('signOutBtn');
+  if(signOutBtn) signOutBtn.onclick = doSignOut;
+  const signOutBtnProfile = document.getElementById('signOutBtnProfile');
+  if(signOutBtnProfile) signOutBtnProfile.onclick = doSignOut;
+  const openSettingsBtn = document.getElementById('openSettingsBtn');
+  if(openSettingsBtn) openSettingsBtn.onclick = ()=>{ showSettingsModal=true; render(); };
+
+  document.querySelectorAll('[data-profile-tab]').forEach(b=>b.onclick=async ()=>{
+    profileTab=b.dataset.profileTab;
+    render();
+    if(profileTab==='following' || profileTab==='followers'){
+      // These lists depend on every account's up-to-date followingIds, which
+      // only lived in memory from the last periodic sync. Refetch on demand
+      // so a just-made follow (by you or by someone else) always shows up
+      // immediately instead of waiting up to 7s for the background poll.
+      try{
+        await refreshMyCounts();
+        await loadUsersDirectory();
+      }catch(err){ console.error('Could not refresh follow lists:', err); }
+      render();
+    }
+  });
+
+  document.querySelectorAll('[data-delete-short]').forEach(b=>b.onclick=async (e)=>{
+    e.stopPropagation();
+    await deleteMyShort(b.dataset.deleteShort);
+  });
+}
+
+let syncTimer = null;
+
+function startBackgroundSync(){
+  if(syncTimer) return;
+  // pull latest from Firebase periodically, but never while someone is
+  // mid-typing or has a modal open, so we don't yank their input away
+  syncTimer = setInterval(async ()=>{
+    const active = document.activeElement;
+    const isTyping = active && (active.tagName==='TEXTAREA' || active.tagName==='INPUT');
+    // Never silently rebuild the DOM while someone is on the Shorts tab —
+    // that used to tear down and re-mount every video mid-scroll, which is
+    // what made the creator's profile bar/overlay flash and disappear.
+    if(isTyping || showEditModal || showSettingsModal || showUploadShortModal || showStoryViewer || view==='shorts') return;
+    await loadFromFirebase(true);
+    if(view==='conversation' && activeConversationUid) await loadConversation(activeConversationUid);
+    render();
+  }, 7000);
+}
+
+function stopBackgroundSync(){
+  if(syncTimer){ clearInterval(syncTimer); syncTimer = null; }
+}
+
+function firebaseLoadErrorScreen(){
+  return `<div class="signin-screen">
+    <div class="signin-card">
+      <h1 class="brand" style="font-size:22px;margin-bottom:10px;">Couldn't load sign-in</h1>
+      <p style="color:var(--ink-soft);font-size:13.5px;line-height:1.5;">
+        The Google sign-in script didn't load. This usually means an ad blocker,
+        privacy extension, or network/firewall is blocking <b>www.gstatic.com</b>.
+        Try disabling blockers for this page, switching networks, or opening it
+        in a different browser, then reload.
+      </p>
+    </div>
+  </div>`;
+}
+
+if(firebaseInitError || !auth){
+  document.getElementById('app').innerHTML = firebaseLoadErrorScreen();
+}else{
+  auth.onAuthStateChanged(async (user)=>{
+    stopBackgroundSync();
+    stopIncomingCallPolling();
+    if(activeCall) endCall(false);
+    if(!user){
+      ME = null;
+      phoneStep = 'input';
+      phoneConfirmation = null;
+      phoneNumberValue = '';
+      document.getElementById('app').innerHTML = signInScreen();
+      document.getElementById('mobileNav').innerHTML = '';
+      document.getElementById('modalRoot').innerHTML = '';
+      document.getElementById('callRoot').innerHTML = '';
+      bindSignIn();
+      return;
+    }
+    document.getElementById('app').innerHTML = accountSetupLoadingScreen();
+    const ok = await ensureUserProfile(user);
+    if(!ok){
+      document.getElementById('app').innerHTML = bannedAccountScreen();
+      try{ await auth.signOut(); }catch(err){ console.error(err); }
+      return;
+    }
+    await loadFromFirebase();
+    if(justSignedUp){ view='explore'; justSignedUp=false; }
+    render();
+    startBackgroundSync();
+    startIncomingCallPolling();
+  });
+}
+
+function bannedAccountScreen(){
+  return `<div class="signin-screen"><div class="signin-card">
+    <h1 class="brand" style="font-size:22px;margin-bottom:10px;">Account suspended</h1>
+    <p style="color:var(--ink-soft);font-size:13.5px;line-height:1.5;">
+      This account was suspended after repeated reports of content that violates
+      our guidelines. If you believe this is a mistake, contact support.
+    </p>
+  </div></div>`;
+}
+</script>
+</body>
+</html>
